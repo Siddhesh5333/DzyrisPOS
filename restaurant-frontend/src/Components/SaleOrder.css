@@ -1,0 +1,18 @@
+.item-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem; /* optional spacing */
+  }
+  
+  .item-line h4 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  
+  .item-line .calculation {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #555;
+  }
+  

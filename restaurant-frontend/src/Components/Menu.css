@@ -1,0 +1,154 @@
+.menu {
+    padding: 2rem;
+  }
+
+  .Restitle{
+    margin-top: 0%;
+    color:#ff1547;
+  }
+  
+  .menu-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  
+  .menu-card {
+    position: relative;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  .food-logo {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 25px; /* Adjust size */
+    height: 25px;
+  }
+  .menu-img {
+    width: 190px;
+    height: 190px;
+ /* Set a uniform height */
+    object-fit: cover; /* Ensure the image fits within the dimensions without distortion */
+    border-radius: 8px; /* Optional: Add rounded corners for aesthetics */
+    display: block; /* Ensures proper alignment */
+    margin: 0 auto; /* Centers the image horizontally */
+  }
+  
+  
+  .menu-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .menu-name {
+    font-weight: bold;
+    margin-bottom: -0.5rem;
+  }
+  
+  .menu-desc {
+    color: #555;
+    margin-bottom: 0.5rem;
+  }
+  
+  .menu-price {
+    color: #e91e63;
+    font-weight: bold;
+    margin-bottom: 10px; /* Adds spacing below the price */
+  }
+  .add-to-cart-btn {
+    width: 100%;
+    padding: 8px;
+    background-color: #ff3636;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+  }
+  .add-to-cart-btn:hover {
+    background-color: #ff6a90;
+  }
+
+  .filter-options {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  .filter-btn {
+    padding: 0.3rem 0.6rem;
+    background-color: #ff3a5b;
+    border: 1px solid #e6e6e6;
+    cursor: pointer;
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'Lobster', cursive; /* Apply foodie font */
+    font-size: 0.8rem;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+  
+  .filter-btn.active {
+    background-color: #007bff;
+    color: white;
+  }
+  
+  .filter-btn:hover {
+    background-color: #ff6a90;
+  }
+
+  .back {
+    background-color: #ff1952;
+    color: white;
+    border: none;
+    padding: 7px 11px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  
+  .back:hover {
+    background-color: #0061c9;
+  }
+  /* Styling for the price type dropdown */
+.price-type-select {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.price-type-select label {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.price-type-select select {
+  padding: 8px;
+  font-size: 1rem;
+  border-radius: 5px;
+  border: 1px solid #ff1952;
+  width: 150px;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.price-type-select select:focus {
+  border-color: #4CAF50;
+}
+
+.hidden {
+  display: none;
+}
