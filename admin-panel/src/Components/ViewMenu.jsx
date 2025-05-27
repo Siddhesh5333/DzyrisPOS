@@ -4,6 +4,7 @@ import {
   Button, Upload, Popconfirm
 } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
+import { Switch } from 'antd';
 import axios from './Services/Api';
 
 const ViewMenu = () => {
@@ -59,6 +60,7 @@ const ViewMenu = () => {
       name: item.name,
       price: item.price,
       description: item.description,
+      active: item.active,
     });
     setAddOns(item.addOns || []);
     setFileList(item.imgPath ? [{
@@ -74,6 +76,7 @@ const ViewMenu = () => {
     formData.append('name', values.name);
     formData.append('price', values.price);
     formData.append('description', values.description);
+    formData.append('active', values.active);
     formData.append('addOns', JSON.stringify(addOns));
 
     if (fileList.length > 0 && fileList[0].originFileObj) {
@@ -171,9 +174,19 @@ const ViewMenu = () => {
                 { title: 'Price', dataIndex: 'price', key: 'price' },
                 { title: 'Description', dataIndex: 'description', key: 'description' },
                 {
+                  title: 'Status',
+                  dataIndex: 'active',
+                  key: 'active',
+                  render: (active) => (
+                    <span style={{ color: active ? 'green' : 'red' }}>
+                      {active ? 'Active' : 'Inactive'}
+                    </span>
+                  ),
+                },
+                {
                   title: 'Action',
                   key: 'action',
-                  render: (text, record) => (
+                  render: (_, record) => (
                     <div style={{ display: 'inline-flex', gap: '10px' }}>
                       <Button onClick={() => handleEdit(record)}>Edit</Button>
                       <Popconfirm
@@ -217,14 +230,28 @@ const ViewMenu = () => {
         okText="Update"
       >
         <Form form={form} layout="vertical">
-          <Form.Item name="name" label="Item Name" rules={[{ required: true, message: 'Please enter item name' }]}>
+          <Form.Item
+            name="name"
+            label="Item Name"
+            rules={[{ required: true, message: 'Please enter item name' }]}
+          >
             <Input />
           </Form.Item>
-          <Form.Item name="price" label="Price" rules={[{ required: true, message: 'Please enter price' }]}>
+
+          <Form.Item
+            name="price"
+            label="Price"
+            rules={[{ required: true, message: 'Please enter price' }]}
+          >
             <InputNumber style={{ width: '100%' }} min={0} />
           </Form.Item>
+
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={3} />
+          </Form.Item>
+
+          <Form.Item name="active" label="Status" valuePropName="checked">
+            <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
           </Form.Item>
 
           <Form.Item label="Add-ons">

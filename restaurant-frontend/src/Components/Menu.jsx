@@ -50,8 +50,12 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
         );
         if (!response.ok) throw new Error("Failed to fetch menu items");
         const data = await response.json();
-        setMenuItems(data);
-        setUpdatedMenuItems(data);
+
+        // Filter only active menu items
+        const activeItems = data.filter((item) => item.active === true);
+
+        setMenuItems(activeItems);
+        setUpdatedMenuItems(activeItems);
         setError(null);
       } catch (error) {
         setError(error.message);

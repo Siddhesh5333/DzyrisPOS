@@ -22,7 +22,7 @@ const PORT = process.env.PORT || 4100;
 
 // CORS configuration
 const corsOptions = {
-  origin: 'https://devadmin.digitalexamregistration.com', // Replace with your frontend's URL
+  origin: ['https://devadmin.digitalexamregistration.com'], // Replace with your frontend's URL
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,

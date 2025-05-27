@@ -10,6 +10,7 @@ import {
 } from "antd";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "./Services/Api";
+import "./InventoryManagement.css"; // 👈 Add this line for custom styles
 
 const { Option } = Select;
 
@@ -25,31 +26,25 @@ const InventoryManagement = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [form] = Form.useForm();
 
-  const currentVendorId = localStorage.getItem("vendorId"); // 👈 Vendor ID assumed to be stored in localStorage
+  const currentVendorId = localStorage.getItem("vendorId");
 
   const fetchRestaurants = async () => {
     try {
       const { data } = await axios.get("/getRestaurants");
-      console.log("Fetched restaurants:", data);
-  
-      const vendorId = localStorage.getItem("vendorId");
-  
-      const vendorRestaurants = data.filter(r => r.vendorId === vendorId);
+      const vendorRestaurants = data.filter(r => r.vendorId === currentVendorId);
       const defaultRestaurant = data.find(r => r.default === true);
-  
-      // Avoid duplication if default restaurant is already included
       const combinedRestaurants = [...vendorRestaurants];
-      if (defaultRestaurant && defaultRestaurant.vendorId !== vendorId) {
+      if (defaultRestaurant && defaultRestaurant.vendorId !== currentVendorId) {
         combinedRestaurants.push(defaultRestaurant);
       }
-  
       setRestaurants(combinedRestaurants);
-  
+
       if (combinedRestaurants.length > 0) {
-        const selected = defaultRestaurant && defaultRestaurant.vendorId === vendorId
-          ? defaultRestaurant._id
-          : combinedRestaurants[0]._id;
-  
+        const selected =
+          defaultRestaurant && defaultRestaurant.vendorId === currentVendorId
+            ? defaultRestaurant._id
+            : combinedRestaurants[0]._id;
+
         setSelectedRestaurant(selected);
         fetchMenuItems(selected);
       } else {
@@ -63,7 +58,6 @@ const InventoryManagement = () => {
 
   useEffect(() => {
     fetchRestaurants();
-
     if (location.pathname === "/addmenu") {
       setIsModalVisible(true);
     }
@@ -151,10 +145,10 @@ const InventoryManagement = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="inventory-wrapper">
       <Select
         placeholder="Select a restaurant"
-        style={{ width: 300, marginBottom: "20px" }}
+        className="restaurant-select"
         value={
           selectedRestaurant ||
           (restaurants.length > 0 ? restaurants[0]._id : undefined)
@@ -163,7 +157,7 @@ const InventoryManagement = () => {
       >
         {restaurants.map((restaurant) => (
           <Option key={restaurant._id} value={restaurant._id}>
-            {restaurant.name} {restaurant.default ? "" : ""}
+            {restaurant.name}
           </Option>
         ))}
       </Select>
@@ -171,6 +165,7 @@ const InventoryManagement = () => {
       {menuItems.length > 0 ? (
         <>
           <Table
+            className="inventory-table"
             dataSource={menuItems.map((item) => ({
               ...item,
               key: item._id,
@@ -184,11 +179,7 @@ const InventoryManagement = () => {
                   <img
                     src={`https://dev.digitalexamregistration.com/api/${imgPath}`}
                     alt="Menu Item"
-                    style={{
-                      width: "50px",
-                      height: "50px",
-                      objectFit: "cover",
-                    }}
+                    className="menu-img"
                   />
                 ),
               },
@@ -198,45 +189,38 @@ const InventoryManagement = () => {
                 title: "Current Stock (Kg)",
                 key: "Current Stock",
                 render: (_, record) => (
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                    }}
-                  >
-                    <Input
-                      type="number"
-                      min="0"
-                      value={
-                        updatedStock[record._id] ??
-                        stockData[record._id] ??
-                        0
-                      }
-                      onChange={(e) =>
-                        handleStockChange(e.target.value, record._id)
-                      }
-                      style={{ width: "80px" }}
-                      disabled={!editableRows[record._id]}
-                    />
-                  </div>
+                  <Input
+                    type="number"
+                    min="0"
+                    value={
+                      updatedStock[record._id] ??
+                      stockData[record._id] ??
+                      0
+                    }
+                    onChange={(e) =>
+                      handleStockChange(e.target.value, record._id)
+                    }
+                    className="stock-input"
+                    disabled={!editableRows[record._id]}
+                  />
                 ),
               },
             ]}
             pagination={false}
+            size="small"
           />
 
           <Button
             type="primary"
             onClick={handleSaveStock}
-            style={{ marginTop: "20px" }}
+            className="save-btn"
             disabled={Object.keys(updatedStock).length === 0}
           >
             Save Stock
           </Button>
         </>
       ) : (
-        <p>No menu items added yet.</p> // Message when no menu items are available
+        <p className="no-items-text">No menu items added yet.</p>
       )}
 
       <Modal

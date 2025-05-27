@@ -21,12 +21,14 @@
 
 /* Order Summary Section */
 .order-summary {
-    background-color: #ffffff; /* White background */
-    padding: 0.25rem;
-    border-radius: 4px;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1); /* Light shadow */
-    margin-bottom: 2% !important;
+  border: 1px solid black; /* <-- Black border */
+  padding: 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background-color: #fff; /* Optional: background for contrast */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional: subtle shadow */
 }
+
 
 .order-summary h3 {
     font-size: 1.2rem;

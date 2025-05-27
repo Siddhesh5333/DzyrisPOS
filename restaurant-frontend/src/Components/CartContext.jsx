@@ -8,8 +8,13 @@ const CartProvider = ({ children }) => {
 
   // Helper to load cart and apply sale pricing if available
   const loadCart = (vId, pType) => {
+
+    const guestCart = localStorage.getItem('cart_null_sale');
+
     const key = `cart_${vId}_${pType}`;
     const storedCart = localStorage.getItem(key);
+
+    // console.log("my_log", guestCart, "hi", storedCart)
     const pricingDataRaw = localStorage.getItem(`salePricing_${vId}`);
     const pricingData = pricingDataRaw ? JSON.parse(pricingDataRaw) : null;
   
@@ -52,11 +57,11 @@ const CartProvider = ({ children }) => {
   });
 
   useEffect(() => {
-    if (vendorId) {
+    // if (vendorId) {
       const key = `cart_${vendorId}_${priceType}`;
       console.log(`Saving cart to localStorage: ${key}`, cart);
       localStorage.setItem(key, JSON.stringify(cart));
-    }
+    // }
   }, [cart, vendorId, priceType]);
 
   const setVendor = (id) => {

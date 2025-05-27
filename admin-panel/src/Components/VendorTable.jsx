@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Table, Button, message, Popconfirm, Modal } from 'antd';
 import axios from './Services/Api'; 
 import VendorManagement from './VendorManagement'; 
+import './VendorTable.css'; // 👈 Import custom CSS
 
 const VendorTable = () => {
   const [vendors, setVendors] = useState([]);
@@ -33,17 +34,17 @@ const VendorTable = () => {
 
   const handleEditClick = (vendor) => {
     setEditingVendor(vendor); 
-    setIsModalOpen(true); // Open the modal for the selected vendor
+    setIsModalOpen(true);
   };
 
   const handleModalClose = () => {
-    setEditingVendor(null); // Reset editingVendor to null
-    setIsModalOpen(false);  // Close the modal
+    setEditingVendor(null);
+    setIsModalOpen(false);
   };
 
   const handleEditSuccess = () => {
-    handleModalClose(); // Close modal after successful edit
-    fetchVendors(); // Re-fetch the vendor list
+    handleModalClose();
+    fetchVendors();
   };
 
   useEffect(() => {
@@ -62,9 +63,7 @@ const VendorTable = () => {
       key: 'action',
       render: (_, record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
-          <Button type="primary" onClick={() => handleEditClick(record)}>
-            Edit
-          </Button>
+          <Button type="primary" onClick={() => handleEditClick(record)}>Edit</Button>
           <Popconfirm
             title="Are you sure to delete this vendor?"
             onConfirm={() => deleteVendor(record._id)}
@@ -77,7 +76,7 @@ const VendorTable = () => {
   ];
 
   return (
-    <div>
+    <div className="vendor-table-container">
       <Table
         columns={columns}
         dataSource={vendors}
@@ -86,17 +85,16 @@ const VendorTable = () => {
         pagination={false}
       />
 
-      {/* Modal for editing */}
       <Modal
         title="Edit Vendor"
         open={isModalOpen}
-        onCancel={handleModalClose} // Close modal on cancel
+        onCancel={handleModalClose}
         footer={null}
       >
         {editingVendor && (
           <VendorManagement
-            vendorData={editingVendor}  // Pass vendor data for editing
-            onUpdateSuccess={handleEditSuccess}  // Success handler after update
+            vendorData={editingVendor}
+            onUpdateSuccess={handleEditSuccess}
           />
         )}
       </Modal>

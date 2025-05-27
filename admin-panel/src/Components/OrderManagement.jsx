@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { message, Button, Modal, Form, Input, Popconfirm, Select } from "antd";
+import { message, Button, Modal, Form, Input, Select } from "antd";
 import axios from "./Services/Api";
 import { Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import moment from "moment";
-import jsPDF from "jspdf";
-import "jspdf-autotable";
+import { generateInvoicePDF } from "../Components/generateInvoicePDF";
 import './OrderManagement.css';
 
 const OrderManagement = () => {
@@ -18,6 +17,7 @@ const OrderManagement = () => {
   const [error, setError] = useState(null);
   const [restaurantId, setRestaurantId] = useState(null);
   const [vendorNames, setVendorNames] = useState({});
+  const [vendorStock, setVendorStock] = useState({});
 
   const statusOptions = [
     { value: "booked", label: "Booked" },
@@ -43,18 +43,40 @@ const OrderManagement = () => {
     setFilteredOrders(filtered);
   }, [searchQuery, orders]);
 
+  useEffect(() => {
+    if (!restaurantId || orders.length === 0) {
+      console.log("⛔ Skipping vendor stock fetch: missing restaurantId or orders");
+      return;
+    }
+
+    const vendorIds = orders
+      .map((order) => order.cart[0]?.vendorId)
+      .filter((id, index, self) => id && self.indexOf(id) === index);
+
+    console.log("📦 Unique vendorIds to fetch stock for:", vendorIds);
+    vendorIds.forEach((id) => fetchVendorStock(id));
+  }, [restaurantId, orders]);
+
   const fetchOrders = async () => {
     try {
       const { data } = await axios.get(`/getAllOrders`);
+      console.log("📄 Fetched orders:", data);
+
       if (data.length > 0) {
-        setRestaurantId(data[0]?.restaurantId);
+        const rid = data[0]?.restaurantId;
+        setRestaurantId(rid);
+        console.log("🍴 Set restaurantId:", rid);
       }
+
       setOrders(data);
       setFilteredOrders(data);
 
-      const vendorIds = data.map((order) => order.cart[0]?.vendorId).filter(Boolean);
-      fetchVendorNames(vendorIds);
+      const vendorIds = data
+        .map((order) => order.cart[0]?.vendorId)
+        .filter((id, index, self) => id && self.indexOf(id) === index);
 
+      console.log("🏪 Unique vendorIds:", vendorIds);
+      fetchVendorNames(vendorIds);
       setLoading(false);
     } catch (error) {
       console.error("Error fetching orders:", error);
@@ -73,6 +95,29 @@ const OrderManagement = () => {
       setVendorNames(vendorMap);
     } catch (error) {
       console.error("Error fetching vendor names:", error);
+    }
+  };
+
+  const fetchVendorStock = async (vendorId) => {
+    try {
+      if (!restaurantId) {
+        console.warn("❌ Restaurant ID not set. Skipping vendor stock fetch for", vendorId);
+        return;
+      }
+
+      console.log(`🔍 Calling getVendorStock for vendorId=${vendorId}, restaurantId=${restaurantId}`);
+      const { data } = await axios.get(`/getVendorStock?vendorId=${vendorId}&restaurantId=${restaurantId}`);
+      console.log("✅ Stock API response:", data);
+
+      const stockMap = {};
+      if (Array.isArray(data?.stock)) {
+        data.stock.forEach(item => {
+          stockMap[item.menuItemId] = item.inStock;
+        });
+      }
+      setVendorStock(prev => ({ ...prev, [vendorId]: stockMap }));
+    } catch (error) {
+      console.error("❌ Error fetching vendor stock:", error);
     }
   };
 
@@ -142,8 +187,6 @@ const OrderManagement = () => {
           inStock: -Math.abs(item.quantity),
         }));
 
-        console.log("📦 Sending stock update request:", { restaurantId, stockUpdates });
-
         await axios.put(`/updateStock`, { restaurantId, stockUpdates });
         message.success("Stock deducted from inventory");
       }
@@ -161,99 +204,10 @@ const OrderManagement = () => {
     return parsedDate.isValid() ? parsedDate.format("MMMM DD, YYYY") : "Invalid Date";
   };
 
-  const generatePDF = (order) => {
-    const { orderNumber, cart = [], subtotal = 0, taxes = 0, total = 0, date, status } = order;
-  
-    const doc = new jsPDF();
-  
-    const invoiceDate = moment(date).format("DD-MM-YYYY");
-  
-    // Company Header
-    doc.setFontSize(14).setFont("helvetica", "bold");
-    doc.text("DZYRIS FROZEN FOODS PVT.LTD.", 14, 15);
-    doc.setFontSize(10).setFont("helvetica", "normal");
-    doc.text("SHOP NO.8,ARIHANT INDUSTRIAL ESTATE,", 14, 21);
-    doc.text("KAMAN BHIWANDI ROAD, MORI GAON.", 14, 27);
-    doc.text("GSTIN/UIN: 27AAJCD8219Q1ZW | State Name : Maharashtra, Code : 27", 14, 33);
-    doc.text("CIN: U15549MH2023PTC397586", 14, 39);
-    doc.text("Contact : 9930973001 | E-Mail : accounts@dzyris.in", 14, 45);
-  
-    // Bill Info
-    doc.setFont("helvetica", "bold").text("Invoice No.:", 14, 50);
-    doc.setFont("helvetica", "normal").text(`${orderNumber}`, 45, 50);
-    doc.setFont("helvetica", "bold").text("Dated:", 120, 53);
-    doc.setFont("helvetica", "normal").text(`${invoiceDate}`, 140, 53);
-  
-    // Bill To
-    doc.setFont("helvetica", "bold").text("Bill To:", 14, 55);
-    doc.setFont("helvetica", "normal").text("Customer Name", 14, 58);
-    doc.text("Address line 1", 14, 63);
-    doc.text("Address line 2", 14, 68);
-    doc.text("GSTIN: 09XXXXXXXXX1Z5", 14, 73);
-  
-    // Table columns
-    const tableColumn = ["S.No", "Description", "Qty", "Unit", "Rate", "Amount"];
-    const tableRows = [];
-  
-    cart.forEach((item, index) => {
-      const amount = item.price * item.quantity;
-      tableRows.push([
-        index + 1,
-        item.name,
-        item.quantity,
-        "Kg",
-        `₹${item.price}`,
-        `₹${amount.toFixed(2)}`
-      ]);
-    });
-  
-    // Add table
-    doc.autoTable({
-      startY: 80,
-      head: [tableColumn],
-      body: tableRows,
-      styles: { fontSize: 10 },
-      headStyles: { fillColor: [22, 160, 133] },
-    });
-  
-    const afterTableY = doc.lastAutoTable.finalY + 10;
-  
-    // Totals
-    doc.setFont("helvetica", "bold");
-    doc.text("Subtotal:", 150, afterTableY);
-    doc.text(`₹${subtotal.toFixed(2)}`, 180, afterTableY, { align: "right" });
-  
-    doc.text("Taxes (12%):", 150, afterTableY + 7);
-    doc.text(`₹${taxes.toFixed(2)}`, 180, afterTableY + 7, { align: "right" });
-  
-    doc.setFontSize(12).text("Total:", 150, afterTableY + 15);
-    doc.setFontSize(12).text(`₹${total.toFixed(2)}`, 180, afterTableY + 15, { align: "right" });
-  
-    // Amount in Words
-    doc.setFont("helvetica", "normal").setFontSize(10);
-    doc.text(`Amount in words: Rupees ${Math.round(total)} only.`, 14, afterTableY + 30);
-  
-    // Declaration
-    doc.setFont("helvetica", "italic").text(
-      "Declaration: We declare that this invoice shows the actual price of the goods.",
-      14,
-      afterTableY + 45
-    );
-    doc.text("We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.Interest would charged on overdue amounts", 14, afterTableY + 50);
-  
-    // Bank Details
-    doc.setFont("helvetica", "bold").text("Bank Details:", 14, afterTableY + 65);
-    doc.setFont("helvetica", "normal").text("Account Name: DZYRIS FROZEN FOODS PVT.LTD.", 14, afterTableY + 70);
-    doc.text("A/C No.: 19510210005415 | IFSC: UCBA0001951 | Bank: UCO BANK", 14, afterTableY + 75);
-  
-    // Signature
-    doc.setFont("helvetica", "bold").text("For DZYRIS FROZEN FOODS PVT.LTD.", 140, afterTableY + 85);
-    doc.setFont("helvetica", "normal").text("Authorised Signatory", 160, afterTableY + 95);
-  
-    // Save
-    doc.save(`Invoice_${orderNumber}.pdf`);
+  const handleGeneratePDF = (order) => {
+    generateInvoicePDF(order);
   };
-  
+
   if (loading) return <div>Loading...</div>;
 
   return (
@@ -291,34 +245,37 @@ const OrderManagement = () => {
                       <tr>
                         <th>Item</th>
                         <th>Quantity</th>
+                        <th>Available Quantity</th>
                         <th>Per</th>
                         <th>Price (₹)</th>
                         <th>Amount</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {cart.map((item, index) => (
-                        <tr key={index}>
-                          <td>
-                            {item.image && <img src={item.image} alt={item.name} />} {item.name}
-                          </td>
-                          <td>{item.quantity}</td>
-                          <td>Kg</td>
-                          <td>{item.price}</td>
-                          <td>{(item.price * item.quantity).toFixed(2)}</td>
-                        </tr>
-                      ))}
+                      {cart.map((item, index) => {
+                        const availableQty = vendorStock[vendorId]?.[item.menuItemId] ?? "N/A";
+                        return (
+                          <tr key={index}>
+                            <td>{item.image && <img src={item.image} alt={item.name} />} {item.name}</td>
+                            <td>{item.quantity}</td>
+                            <td>{availableQty}</td>
+                            <td>Kg</td>
+                            <td>{item.price}</td>
+                            <td>{(item.price * item.quantity).toFixed(2)}</td>
+                          </tr>
+                        );
+                      })}
                       <tr>
                         <td colSpan="4"><strong>Subtotal</strong></td>
-                        <td>₹{subtotal.toFixed(2)}</td>
+                        <td colSpan="2">₹{subtotal.toFixed(2)}</td>
                       </tr>
                       <tr>
                         <td colSpan="4"><strong>Taxes</strong></td>
-                        <td>₹{taxes.toFixed(2)}</td>
+                        <td colSpan="2">₹{taxes.toFixed(2)}</td>
                       </tr>
                       <tr>
                         <td colSpan="4"><strong>Total Amount</strong></td>
-                        <td><strong>₹{total.toFixed(2)}</strong></td>
+                        <td colSpan="2"><strong>₹{total.toFixed(2)}</strong></td>
                       </tr>
                     </tbody>
                   </table>
@@ -327,10 +284,9 @@ const OrderManagement = () => {
 
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: "10px", gap: "10px" }}>
                 <Button onClick={() => handleEdit(order)}>Edit Order Status</Button>
-                <Button type="primary" onClick={() => generatePDF(order)}>Download Bill (PDF)</Button>
-                {/* <Popconfirm title="Delete this order?" onConfirm={() => handleDeleteOrder(order._id)} okText="Yes" cancelText="No">
-                  <Button danger>Delete</Button>
-                </Popconfirm> */}
+                <Button type="primary" onClick={() => handleGeneratePDF(order)}>
+                  Download Bill (Pdf)
+                </Button>
               </div>
             </div>
           );

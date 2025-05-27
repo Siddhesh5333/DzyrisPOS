@@ -10,9 +10,9 @@ router.post('/addVendor', async (req, res) => {
 
   try {
     const { 
-      email,
-      mobile,
-      phone,
+      emailId,
+      mobileNumber,
+      phoneNumber,
       vendorId,
       vendorName,
       vendorAddress,
@@ -22,15 +22,15 @@ router.post('/addVendor', async (req, res) => {
     } = req.body;
 
     // Validate that all required fields are provided
-    if (!email || !mobile || !city || !vendorId|| !vendorName || !vendorAddress || !state  ) {
-      return res.status(400).json({ error: "All fields (username, password, email, mobile, city, vendorName, vendorAddress, state) are required" });
+    if (!emailId || !mobileNumber || !city || !vendorId || !vendorName || !vendorAddress || !state) {
+      return res.status(400).json({ error: "All fields (vendorId, emailId, mobileNumber, city, vendorName, vendorAddress, state) are required" });
     }
 
-    // Create a new Vendor document
+    // Create a new Vendor document (mapping frontend fields to backend model)
     const newVendor = new Vendor({
-      email,
-      mobile,
-      phone,
+      email: emailId,
+      mobile: mobileNumber,
+      phone: phoneNumber,
       vendorId,
       vendorName,
       vendorAddress,
@@ -47,6 +47,8 @@ router.post('/addVendor', async (req, res) => {
     return res.status(500).json({ error: "Error adding vendor: " + error.message });
   }
 });
+
+
 
 // Edit Vendor route
 router.put('/editVendor/:vendorId', async (req, res) => {
@@ -87,6 +89,22 @@ router.get('/getVendor', async (req, res) => {
       return res.status(404).json({ message: "No vendors found" });
     }
     res.json(vendors); // Send the vendor list in response
+  } catch (err) {
+    console.error("Error fetching vendors:", err);
+    res.status(500).json({ error: "Error fetching vendors: " + err.message });
+  }
+});
+  
+// Get All Vendors
+router.get('/getVendor/:id', async (req, res) => {
+  try {
+    const vendorId = req?.params?.id
+    const id = new mongoose.Types.ObjectId(vendorId)
+    const vendor = await Vendor.findOne({_id: id}); // Get all vendors from DB
+    if (vendor.length === 0) {
+      return res.status(404).json({ message: "No vendors found" });
+    }
+    res.json(vendor); // Send the vendor list in response
   } catch (err) {
     console.error("Error fetching vendors:", err);
     res.status(500).json({ error: "Error fetching vendors: " + err.message });

@@ -8,10 +8,14 @@ const CartModal = ({ closeModal }) => {
   const { cart, addToCart, removeFromCart, clearCart } = useContext(CartContext);
   const navigate = useNavigate();
   const location = useLocation();
-  const priceType = location.state?.priceType || localStorage.getItem("priceType") || "sale";
+  const [userRole, setUserRole] = useState(localStorage.getItem("role") || "guest");
+  const [priceType, setPriceType] = useState(location.state?.priceType || localStorage.getItem("priceType") || "sale");
+
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [showLoginPopup, setShowLoginPopup] = useState(false);
+
   
 
   const [customerName, setCustomerName] = useState("");
@@ -37,6 +41,24 @@ const CartModal = ({ closeModal }) => {
   };
 
   const subtotal = calculateSubtotal();
+
+  
+ useEffect(() => {
+    if (userRole === "guest") {
+      setPriceType("purchase");
+    }
+  }, [userRole]);
+
+  function handleRoleChange(newRole) {
+    setUserRole(newRole);
+
+    if (newRole === "guest") {
+      setPriceType("purchase");
+    } else {
+      setPriceType("sale");
+    }
+  }
+
 
   const calculateDiscountAmount = () => {
     if (discountType === "percent") {
@@ -104,12 +126,15 @@ const CartModal = ({ closeModal }) => {
   };
 
   const handlePlaceOrder = () => {
-    if (priceType === "purchase") {
-      handleConfirmOrder();
-    } else {
-      setShowConfirmModal(true);
-    }
-  };
+  if (userRole === "guest") {
+    setShowLoginPopup(true);
+    return;
+  }
+
+  // Always show confirmation modal, regardless of priceType
+  setShowConfirmModal(true);
+};
+
 
   const generateOrderNumber = () => {
     return Math.floor(100000 + Math.random() * 900000);
@@ -385,55 +410,73 @@ const CartModal = ({ closeModal }) => {
 
       {/* Confirm Order Modal */}
       {showConfirmModal && (
-        <div className="confirm-modal-overlay">
-          <div className="confirm-modal">
-            <h3>Confirm Order</h3>
+  <div className="confirm-modal-overlay">
+    <div className="confirm-modal">
+      <h3>Confirm Order</h3>
 
-            {priceType === "sale" && (
-              <>
-                <div className="form-group">
-  <label>Customer Name</label>
-  <input
-    type="text"
-    value={customerName}
-    onChange={(e) => setCustomerName(e.target.value)} // Optional: Allow editing
-    placeholder="Enter customer name"
-  />
-</div>
-<div className="form-group">
-  <label>Customer Contact No</label>
-  <input
-    type="tel"
-    value={customerContact}
-    onChange={(e) => setCustomerContact(e.target.value)} // Optional: Allow editing
-    placeholder="Enter contact number"
-  />
-</div>
-
-                <div className="form-group">
-                  <label>Mode of Payment</label>
-                  <select value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)}>
-                    <option value="">Select payment mode</option>
-                    <option value="Cash">Cash</option>
-                    <option value="Card">Card</option>
-                    <option value="UPI">UPI</option>
-                  </select>
-                </div>
-              </>
-            )}
-
-            <p>Are you sure you want to place this order?</p>
-            <div className="confirm-buttons">
-              <button className="confirm-btn" onClick={handleConfirmOrder}>
-                Yes, Place Order
-              </button>
-              <button className="cancel-btn" onClick={handleCancelOrder}>
-                Cancel
-              </button>
-            </div>
+      {priceType === "sale" ? (
+        <>
+          <div className="form-group">
+            <label>Customer Name</label>
+            <input
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Enter customer name"
+            />
           </div>
-        </div>
+
+          <div className="form-group">
+            <label>Customer Contact No</label>
+            <input
+              type="tel"
+              value={customerContact}
+              onChange={(e) => setCustomerContact(e.target.value)}
+              placeholder="Enter contact number"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Mode of Payment</label>
+            <select
+              value={paymentMode}
+              onChange={(e) => setPaymentMode(e.target.value)}
+            >
+              <option value="">Select payment mode</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="UPI">UPI</option>
+            </select>
+          </div>
+
+          <p>Are you sure you want to place this order?</p>
+          <div className="confirm-buttons">
+            <button className="confirm-btn" onClick={handleConfirmOrder}>
+              Yes, Place Order
+            </button>
+            <button className="cancel-btn" onClick={handleCancelOrder}>
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p>Are you sure you want to place this order?</p>
+          <div className="confirm-buttons">
+            <button className="confirm-btn" onClick={handleConfirmOrder}>
+              Yes, Place Order
+            </button>
+            <button className="cancel-btn" onClick={handleCancelOrder}>
+              Cancel
+            </button>
+          </div>
+        </>
       )}
+    </div>
+  </div>
+)}
+
+
 
       {/* Discount Modal */}
       {showDiscountModal && (
@@ -480,6 +523,27 @@ const CartModal = ({ closeModal }) => {
           </div>
         </div>
       )}
+     {showLoginPopup && (
+  <div className="popup-overlay">
+    <div className="popup-content">
+      <button className="close-button" onClick={() => setShowLoginPopup(false)}>
+        ×
+      </button>
+      <h3>Please Login or Sign Up to place an order</h3>
+      <button className="action-button" onClick={() => {
+        setShowLoginPopup(false);
+        navigate("/"); // Adjust to actual login/signup page
+      }}>Login</button>
+      <button className="action-button" onClick={() => {
+        setShowLoginPopup(false);
+        navigate("/signup"); // Adjust to actual login/signup page
+      }}>Sign Up</button>
+    </div>
+  </div>
+)}
+
+
+
     </div>
   );
 };

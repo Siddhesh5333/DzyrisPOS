@@ -24,7 +24,7 @@ router.use('/uploads', express.static(path.join(__dirname, '../../uploads'))); /
 // Add Menu Item
 router.post('/addMenuItem', upload.single('img'), async (req, res) => {
   try {
-    const { restaurantId, name, price, type, subType, description, addOns } = req.body;
+    const { restaurantId, name, price, type, subType, description, addOns, active } = req.body;
 
     if (!req.file) {
       return res.status(400).json({ error: 'No image uploaded' });
@@ -50,10 +50,11 @@ router.post('/addMenuItem', upload.single('img'), async (req, res) => {
       name,
       price,
       type,
-      subType,      // 👈 Added subType here
+      subType,
       description,
       imgPath,
       addOns: parsedAddOns,
+      active: active === 'true' || active === true, // Ensure boolean conversion
     });
 
     await newMenuItem.save();
@@ -62,6 +63,7 @@ router.post('/addMenuItem', upload.single('img'), async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
 
 
 // Get Menu Items for a Restaurant
@@ -78,18 +80,19 @@ router.get('/getMenuItems', async (req, res) => {
 router.put('/updateMenuItem/:id', upload.single('img'), async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, price, description, addOns } = req.body;
+    const { name, price, description, addOns, active } = req.body;
 
     const menuItem = await MenuItem.findById(id);
     if (!menuItem) {
       return res.status(404).json({ error: 'Menu item not found' });
     }
 
-    menuItem.name = name;
-    menuItem.price = price;
-    menuItem.description = description;
+    // Update fields
+    if (name) menuItem.name = name;
+    if (price) menuItem.price = price;
+    if (description) menuItem.description = description;
 
-    // Parse addOns to an array if it's not already an array
+    // Handle addOns JSON parsing
     let parsedAddOns = [];
     if (addOns) {
       try {
@@ -97,21 +100,26 @@ router.put('/updateMenuItem/:id', upload.single('img'), async (req, res) => {
         if (!Array.isArray(parsedAddOns)) {
           throw new Error('addOns must be an array');
         }
+        menuItem.addOns = parsedAddOns;
       } catch (error) {
         return res.status(400).json({ error: 'Invalid addOns format, must be a JSON array' });
       }
     }
 
-    menuItem.addOns = parsedAddOns; // Update addOns
-
+    // Handle image upload
     if (req.file) {
-      // If new image uploaded, replace old one
       menuItem.imgPath = `/uploads/${req.file.filename}`;
+    }
+
+    // Handle active status (convert string to boolean if needed)
+    if (active !== undefined) {
+      menuItem.active = active === 'false' || active === false ? false : true;
     }
 
     await menuItem.save();
     res.json({ message: 'Menu item updated successfully' });
   } catch (error) {
+    console.error('Update error:', error);
     res.status(500).json({ error: error.message });
   }
 });

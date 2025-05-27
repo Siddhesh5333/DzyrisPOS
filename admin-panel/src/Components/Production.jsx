@@ -184,35 +184,57 @@ const Production = () => {
       <Button type="primary" onClick={handleAddClick}>ADD +</Button>
 
       <Collapse accordion>
-        {productionEntries.length > 0 ? (
-          productionEntries.map((entry, index) => (
-            <Panel
-              key={entry._id || index}
-              header={
-                <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                  <span><strong>🔢 S.No:</strong> {index + 1}</span>
-                  <span><strong>📆 Date:</strong> {entry.date}</span>
-                  <span><strong>🆔 Production ID:</strong> {entry.productionid}</span>
-                  <span><strong>#️⃣ Batch:</strong> {entry.batch}</span>
-                </div>
-              }
-            >
-              <h4>Menu Items & Quantities</h4>
-              {entry.quantities && typeof entry.quantities === "object" ? (
-                <ul>
-                  {Object.entries(entry.quantities).map(([itemName, quantity]) => (
-                    <li key={itemName}>{itemName}: {quantity} Kg</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>No quantities found.</p>
-              )}
-            </Panel>
-          ))
+  {productionEntries.length > 0 ? (
+    productionEntries.map((entry, index) => (
+      <Panel
+        key={entry._id || index}
+        header={
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+              gap: "8px",
+              fontSize: "12px",
+              alignItems: "center",
+              width: "100%",
+            }}
+          >
+            <span><strong>🔢 S.No:</strong> {index + 1}</span>
+            <span><strong>📆 Date:</strong> {entry.date}</span>
+            <span><strong>🆔 Production ID:</strong> {entry.productionid}</span>
+            <span><strong>#️⃣ Batch:</strong> {entry.batch}</span>
+          </div>
+        }
+      >
+        <h4 style={{ fontSize: "13px", marginBottom: "8px" }}>Menu Items & Quantities</h4>
+        {entry.quantities && typeof entry.quantities === "object" ? (
+          <table style={{ width: "40%", borderCollapse: "collapse", fontSize: "12px" }}>
+            <thead>
+              <tr>
+                <th style={{ border: "1px solid #ccc", padding: "4px" }}>Item</th>
+                <th style={{ border: "1px solid #ccc", padding: "4px" }}>Quantity (Kg)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(entry.quantities).map(([itemName, quantity]) => (
+                <tr key={itemName}>
+                  <td style={{ border: "1px solid #ccc", padding: "4px" }}>{itemName}</td>
+                  <td style={{ border: "1px solid #ccc", padding: "4px" }}>{quantity}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : (
-          <p>No production entries available.</p>
+          <p style={{ fontSize: "12px" }}>No quantities found.</p>
         )}
-      </Collapse>
+      </Panel>
+    ))
+  ) : (
+    <p style={{ fontSize: "12px" }}>No production entries available.</p>
+  )}
+</Collapse>
+
+
 
       <Modal title="Add Production Entry" open={isModalOpen} onCancel={handleModalClose} footer={null} width={900}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}>

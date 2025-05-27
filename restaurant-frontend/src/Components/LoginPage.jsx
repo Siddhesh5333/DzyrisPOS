@@ -35,10 +35,11 @@ function LoginPage() {
         localStorage.setItem("role", user.role);
 
         // If the user is a vendor, store vendor info
-        if (vendor) {
-          localStorage.setItem("vendorId", vendor._id);
-          // Optionally, store other vendor info here
-        }
+        // Store vendorId if vendor exists or role is vendorSale
+if (vendor || user.role === "vendorSale") {
+  localStorage.setItem("vendorId", (vendor && vendor._id) || user.vendorId || "");
+}
+
 
         // Store the menu items in localStorage
         localStorage.setItem("menuItems", JSON.stringify(menuItems));
@@ -96,6 +97,21 @@ function LoginPage() {
           <button type="submit" className="login-button" disabled={isLoading}>
             {isLoading ? "Logging in..." : "Login"}
           </button>
+          {/* <button
+  type="button"
+  className="login-button"
+  disabled={isLoading}
+  onClick={() => {
+    // Optionally store guest role or info
+    localStorage.setItem("role", "guest");
+    localStorage.setItem("userId", "guest_user");
+    // Navigate to home without authentication
+    navigate("/home");
+  }}
+  style={{ marginTop: "2%", backgroundColor: "#22c55e" }}
+>
+  Login as Guest
+</button> */}
         </form>
 
         <div>

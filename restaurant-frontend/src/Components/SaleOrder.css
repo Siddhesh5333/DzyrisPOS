@@ -15,4 +15,35 @@
     font-size: 0.875rem;
     color: #555;
   }
+  .stepper-wrapper {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.stepper-wrapper .MuiStepper-root {
+  min-width: 500px; /* Ensure steps fit and scroll if needed */
+  padding: 0;
+}
+
+.step-label {
+  font-size: 14px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .MuiStep-root {
+    padding: 2px; /* Reduce spacing between steps */
+    min-width: 60px; /* Shrink step width */
+  }
+
+  .step-label {
+    font-size: 8px;
+  }
+
+  .MuiStepConnector-line {
+    min-height: 1px;
+  }
+}
+
   

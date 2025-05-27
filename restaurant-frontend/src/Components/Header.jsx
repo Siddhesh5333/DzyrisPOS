@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate , Link} from "react-router-dom";
 import { CartContext } from "./CartContext";
+
 import CartModal from "./CartModal";
 import logo from "../img/DFFOODS-removebg-preview.png";
 import "./Header.css";
@@ -40,7 +41,7 @@ const Header = ({ priceType }) => {
     }
 
     if (storedVendorId) {
-      fetch(`https://your-backend-api.com/vendors/${storedVendorId}`)
+      fetch(`https://dev.digitalexamregistration.com/api/vendors/${storedVendorId}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.vendorName) {
@@ -78,15 +79,29 @@ const Header = ({ priceType }) => {
     setIsDropdownOpen(false);
   };
 
+const handleProfileClick = () => {
+  const storedVendorId = localStorage.getItem("vendorId");
+  if (storedVendorId) {
+    navigate(`/vendor/${storedVendorId}`);
+  } else {
+    console.warn("No vendorId found in localStorage");
+  }
+  setIsDropdownOpen(false);
+};
+
+
+
   const handleSaleOrdersClick = () => {
     navigate("/SaleOrder");
     setIsDropdownOpen(false);
   };
 
   const handleLogin = () => {
-    navigate("/");
-    setIsDropdownOpen(false);
-  };
+  localStorage.clear();  // ✅ Clears all stored data
+  navigate("/");         // Redirects to login/home
+  setIsDropdownOpen(false);
+};
+
 
   const handleHome = () => {
     navigate("/home");
@@ -96,33 +111,62 @@ const Header = ({ priceType }) => {
     <header className="header flex justify-between items-center py-4">
       <div className="flex items-center space-x-4">
         <img src={logo} alt="Dzyris Frozen Foods" className="logo" onClick={handleHome} />
-        <span className="vendor-greeting">
-          {username && userId && !vendorName && `Hello, ${username}`}
-          {!username && vendorName && `Hello from ${vendorName}!`}
-          {!username && !vendorName && "Welcome!"}
-        </span>
+        
+
+
       </div>
 
       <div className="flex items-center space-x-4">
+        <span
+  className="vendor-greeting"
+  style={{
+    display: "inline-block",
+    padding: "5px 6px",
+    borderRadius: "12px",
+    background: "linear-gradient(90deg,rgb(204, 13, 210) 0%,rgb(140, 0, 23) 100%)",
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: "1rem",
+    boxShadow: "0 4px 12px rgba(37, 117, 252, 0.6)",
+    transition: "transform 0.3s ease",
+    cursor: "default",
+    userSelect: "none",
+  }}
+  onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.05)")}
+  onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
+>
+  {userRole === "guest"
+    ? "👋 Welcome, Guest!"
+    : username && userId && !vendorName
+    ? `👤 Hello, ${username}`
+    : !username && vendorName
+    ? `🏢 Hello from ${vendorName}!`
+    : "✨ Welcome!"}
+</span>
         <button className="btn login-btn" onClick={toggleDropdown}>
           <i className="fas fa-user"></i>
         </button>
 
         {isDropdownOpen && (
-          <div ref={dropdownRef} className="dropdown-menu">
-            <ul>
-              <li>
-                <i className="fas fa-user-circle"></i> Profile
-              </li>
-              <li onClick={handleSaleOrdersClick}>
-                <i className="fas fa-tags"></i> Your Orders
-              </li>
-              <li onClick={handleLogin}>
-                <i className="fas fa-sign-out-alt"></i> Logout
-              </li>
-            </ul>
-          </div>
-        )}
+  <div ref={dropdownRef} className="dropdown-menu">
+    <ul>
+      {userRole !== "guest" && (
+        <>
+          <li onClick={handleProfileClick}>
+    <i className="fas fa-user-circle" ></i> {username}
+</li>
+          <li onClick={handleSaleOrdersClick}>
+            <i className="fas fa-tags"></i> Your Orders
+          </li>
+        </>
+      )}
+      <li onClick={handleLogin}>
+        <i className="fas fa-sign-out-alt"></i> Logout
+      </li>
+    </ul>
+  </div>
+)}
+
 
         <button className="btn" onClick={toggleCartModal}>
           <i className="fas fa-shopping-cart"></i> {cart?.length || 0}

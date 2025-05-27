@@ -1,0 +1,60 @@
+.footer {
+  background: linear-gradient(135deg, #1c1c1c, #555555); /* Dark gradient for contrast */
+  color: #e0e0e0;
+  padding: 12px 15px 11px;
+  font-size: 15px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.footer-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px;
+  max-width: 1200px;
+  margin-bottom: -2%;
+}
+
+.footer-section {
+  flex: 1 1 250px;
+  min-width: 220px;
+}
+
+.footer-section h3,
+.footer-section h4 {
+  color: #ffffff;
+  margin-bottom: 20px;
+  font-size: 18px;
+  border-left: 4px solid #e62f57;
+  padding-left: 10px;
+}
+
+.footer-section p,
+.footer-section a {
+  color: #fcfcfc;
+  text-decoration: none;
+  line-height: 1.6;
+}
+
+.footer-section a:hover {
+  color: #e62f57;
+  transition: 0.3s;
+}
+
+.footer-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer-section ul li {
+  margin-bottom: 10px;
+}
+
+.footer-bottom {
+  text-align: center;
+  border-top: 1px solid #444;
+  margin-top: 40px;
+  padding-top: 20px;
+  color: #999;
+  font-size: 13px;
+}

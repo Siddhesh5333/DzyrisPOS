@@ -9,9 +9,9 @@ const menuItemSchema = new mongoose.Schema({
   subType: { type: String }, // 👈 Added subType here
   description: { type: String, required: true },
   price: { type: Number, required: true },
-  imgPath: { type: String, required: true},
+  imgPath: { type: String, required: true },
   addOns: { type: Array, default: [] },
+  active: { type: Boolean, default: true }, // 👈 Added active status field
 });
 
 module.exports = mongoose.model("MenuItem", menuItemSchema);
-

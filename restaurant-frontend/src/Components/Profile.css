@@ -1,0 +1,107 @@
+/* Layout */
+.profile-container {
+  min-height: 85vh;
+  background-color: #f3f4f6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+  max-width: 960px;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .profile-card {
+    flex-direction: row;
+  }
+}
+
+/* Left panel */
+.profile-left {
+  background: linear-gradient(to bottom right, #ec4899, #f97316);
+  color: white;
+  padding: 40px 20px;
+  text-align: center;
+  flex: 1;
+}
+
+.profile-image {
+  width: 100px;
+  height: 100px;
+  background-color: white;
+  border-radius: 50%;
+  margin: 0 auto 16px auto;
+}
+
+.vendor-id {
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.edit-link {
+  color: white;
+  text-decoration: underline;
+  font-size: 14px;
+  display: inline-block;
+  margin-top: 12px;
+}
+
+/* Right panel */
+.profile-right {
+  flex: 2;
+  padding: 24px;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section h3 {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.label {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* Social Links */
+.social-links {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.social-links span {
+  color: #374151;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Loading and Error */
+.loading,
+.not-found {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
+  color: #4b5563;
+}

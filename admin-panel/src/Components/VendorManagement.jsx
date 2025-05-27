@@ -70,13 +70,18 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
   useEffect(() => {
     if (vendorData) {
       form.setFieldsValue({
-        vendorId: vendorData.vendorId || "",
-        vendorName: vendorData.vendorName || "",
-        vendorAddress: vendorData.vendorAddress || "",
-        state: vendorData.state || "",
-        gstIn: vendorData.gstIn || "",
-        contactDetails: vendorData.contactDetails || "",
-      });
+  vendorId: vendorData.vendorId || "",
+  vendorName: vendorData.vendorName || "",
+  vendorAddress: vendorData.vendorAddress || "",
+  state: vendorData.state || "",
+  gstIn: vendorData.gstIn || "",
+  mobileNumber: vendorData.mobileNumber || "",
+  phoneNumber: vendorData.phoneNumber || "",
+  emailId: vendorData.emailId || "",
+  city: vendorData.city || "", // <-- add this
+});
+
+
       setStateCode(vendorData.stateCode || "");
     }
   }, [vendorData, form]);
@@ -94,14 +99,19 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
 
     // Prepare the data for submission
     const requestData = {
-      vendorId: values.vendorId, // Ensure vendorId is part of the request data
-      vendorName: values.vendorName,
-      vendorAddress: values.vendorAddress,
-      state: values.state,
-      stateCode: stateCode, // Using the selected state code
-      gstIn: values.gstIn, // Adding GSTIN field
-      contactDetails: values.contactDetails, // Adding contact details field
-    };
+  vendorId: values.vendorId,
+  vendorName: values.vendorName,
+  vendorAddress: values.vendorAddress,
+  state: values.state,
+  stateCode: stateCode,
+  city: values.city, // <-- added this line
+  gstIn: values.gstIn,
+  mobileNumber: values.mobileNumber,
+  phoneNumber: values.phoneNumber,
+  emailId: values.emailId,
+};
+
+
 
     try {
       let response;
@@ -159,6 +169,20 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
         rules={[{ required: true, message: "Please enter the vendor's name" }]}>
         <Input placeholder="Enter vendor's name" />
       </Form.Item>
+      <Form.Item
+  name="mobileNumber"
+  label="Mobile Number"
+  rules={[
+    { required: true, message: "Please enter the mobile number" },
+    {
+      pattern: /^[6-9]\d{9}$/,
+      message: "Mobile number must be 10 digits and start with 6-9",
+    },
+  ]}
+>
+  <Input placeholder="Enter 10-digit mobile number" maxLength={10} />
+</Form.Item>
+
 
       {/* Vendor's Address */}
       <Form.Item
@@ -190,6 +214,15 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
       <Form.Item name="stateCode" label="State Code">
         <Input value={stateCode} disabled placeholder={stateCode} />
       </Form.Item>
+      {/* City */}
+<Form.Item
+  name="city"
+  label="City"
+  rules={[{ required: true, message: "Please enter the city" }]}
+>
+  <Input placeholder="Enter city" />
+</Form.Item>
+
 
       {/* GSTIN / UIN */}
       <Form.Item
@@ -214,12 +247,34 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
 
 
       {/* Contact Details */}
-      <Form.Item
-        name="contactDetails"
-        label="Contact Details"
-        rules={[{ required: true, message: "Please enter contact details" }]}>
-        <Input placeholder="Enter Phone Number or Email Id" />
-      </Form.Item>
+      {/* Mobile Number */}
+
+{/* Phone Number */}
+<Form.Item
+  name="phoneNumber"
+  label="Phone Number"
+  rules={[
+    {
+      pattern: /^[0-9]{6,15}$/,
+      message: "Phone number should be between 6 to 15 digits",
+    },
+  ]}
+>
+  <Input placeholder="Enter phone number (optional)" maxLength={15} />
+</Form.Item>
+
+{/* Email ID */}
+<Form.Item
+  name="emailId"
+  label="Email ID"
+  rules={[
+    { required: true, message: "Please enter an email address" },
+    { type: "email", message: "Please enter a valid email address" },
+  ]}
+>
+  <Input placeholder="Enter email address" />
+</Form.Item>
+
 
       {/* Submit Button */}
       <Form.Item>

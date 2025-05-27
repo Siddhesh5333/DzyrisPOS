@@ -1,7 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { Form, Input, InputNumber, Select, Upload, Button, Space, message, Radio } from "antd";
-import { UploadOutlined, PlusOutlined, MinusCircleOutlined } from "@ant-design/icons";
-import axios from "./Services/Api"; 
+import {
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  Upload,
+  Button,
+  Space,
+  message,
+  Radio,
+  Switch,
+} from "antd";
+import {
+  UploadOutlined,
+  PlusOutlined,
+  MinusCircleOutlined,
+} from "@ant-design/icons";
+import axios from "./Services/Api";
 
 const { Option } = Select;
 
@@ -9,51 +24,46 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
   const [form] = Form.useForm();
   const [restaurants, setRestaurants] = useState([]);
   const [mainTypes] = useState(["Veg", "Non-Veg"]);
-  const [subTypes, setSubTypes] = useState(["Patties", "Nuggets", "Zinger", "Fries", "Seekh-Kebab" , "Others"]);
+  const [subTypes] = useState([
+    "Patties",
+    "Nuggets",
+    "Zinger",
+    "Fries",
+    "Seekh-Kebab",
+    "Others",
+  ]);
   const isEditing = !!menuItemData;
 
-  // Retrieve role and vendorId from local storage
   const role = localStorage.getItem("role");
-  const vendorId = localStorage.getItem("vendorId")?.trim(); 
+  const vendorId = localStorage.getItem("vendorId")?.trim();
 
   useEffect(() => {
-    console.log("Role:", role, "Vendor ID:", vendorId);
-  
     const fetchRestaurants = async () => {
       try {
         const response = await axios.get("/getRestaurants");
-        console.log("Full API Response:", response);
-  
-        if (!response?.data) {
-          console.error("No data received from API");
-          return;
-        }
-  
-        console.log("Fetched restaurants:", response.data);
-  
-        let filteredRestaurants = response.data;
-  
+        let filteredRestaurants = response.data || [];
+
         if (role === "admin") {
-          filteredRestaurants = filteredRestaurants.filter((restaurant) => restaurant.default === true);
+          filteredRestaurants = filteredRestaurants.filter((r) => r.default);
         } else if (vendorId) {
-          filteredRestaurants = filteredRestaurants.filter((restaurant) => restaurant.vendorId.trim() === vendorId);
+          filteredRestaurants = filteredRestaurants.filter(
+            (r) => r.vendorId?.trim() === vendorId
+          );
         }
-  
-        console.log("Filtered restaurants after role-based filtering:", filteredRestaurants);
-  
+
         if (filteredRestaurants.length === 0) {
           message.error("No restaurants available based on the current filters.");
         }
-  
+
         setRestaurants(filteredRestaurants);
       } catch (error) {
         console.error("Error fetching restaurants:", error);
         message.error("Failed to fetch restaurants.");
       }
     };
-  
+
     fetchRestaurants();
-  
+
     if (isEditing) {
       form.setFieldsValue({
         ...menuItemData,
@@ -68,16 +78,13 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
             ]
           : [],
         addOns: menuItemData.addOns || [],
-        restaurantId: menuItemData.restaurantId,
-        price: menuItemData.price || 0,
-        type: menuItemData.type,
-        subType: menuItemData.subType,
+        active: menuItemData.active ?? true,
       });
     } else {
       form.setFieldsValue({ price: 0 });
     }
   }, [form, isEditing, menuItemData, role, vendorId]);
-  
+
   const onFinish = async (values) => {
     try {
       const formData = new FormData();
@@ -88,6 +95,7 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
       formData.append("description", values.description);
       formData.append("price", values.price);
       formData.append("addOns", JSON.stringify(values.addOns || []));
+      formData.append("active", values.active);
 
       if (values.img && values.img[0]?.originFileObj) {
         formData.append("img", values.img[0].originFileObj);
@@ -107,7 +115,6 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
 
   return (
     <Form form={form} layout="vertical" onFinish={onFinish}>
-      {/* Restaurant Dropdown */}
       <Form.Item
         name="restaurantId"
         label="Brand"
@@ -122,7 +129,6 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
         </Select>
       </Form.Item>
 
-      {/* Menu Item Name */}
       <Form.Item
         name="name"
         label="Menu Item Name"
@@ -131,7 +137,6 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
         <Input placeholder="Enter menu item name" />
       </Form.Item>
 
-      {/* Main Type (Veg/Non-Veg) */}
       <Form.Item
         name="type"
         label="Type"
@@ -146,7 +151,6 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
         </Radio.Group>
       </Form.Item>
 
-      {/* Sub Type Dropdown */}
       <Form.Item
         name="subType"
         label="Sub Type"
@@ -161,7 +165,6 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
         </Select>
       </Form.Item>
 
-      {/* Description */}
       <Form.Item
         name="description"
         label="Description"
@@ -170,41 +173,21 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
         <Input.TextArea placeholder="Enter description" />
       </Form.Item>
 
-      {/* Price */}
       <Form.Item
-  name="price"
-  label="Purchase Price"
-  style={{width:"12%"}}
-  rules={[
-    { required: true, message: "Please enter the price" },
-    {
-      pattern: /^\d+$/,
-      message: "Only numeric values are allowed",
-    },
-  ]}
->
-  <Input
-    placeholder="Enter price"
-    maxLength={10} // Optional length limit
-    onKeyPress={(e) => {
-      if (!/[0-9]/.test(e.key)) {
-        e.preventDefault(); // Block non-numeric key
-      }
-    }}
-    onPaste={(e) => {
-      const pasted = e.clipboardData.getData("text");
-      if (!/^\d+$/.test(pasted)) {
-        e.preventDefault(); // Block paste if not numeric
-      }
-    }}
-  />
-</Form.Item>
+        name="price"
+        label="Purchase Price"
+        rules={[
+          { required: true, message: "Please enter the price" },
+          { type: "number", min: 0, message: "Price must be a non-negative number" },
+        ]}
+      >
+        <InputNumber style={{ width: "100%" }} placeholder="Enter price" />
+      </Form.Item>
 
+      <Form.Item name="active" label="Active Status" valuePropName="checked">
+        <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
+      </Form.Item>
 
-
-
-
-      {/* Add-ons */}
       <Form.List name="addOns">
         {(fields, { add, remove }) => (
           <>
@@ -214,7 +197,6 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
                 <Form.Item
                   {...restField}
                   name={[name, "name"]}
-                  fieldKey={[fieldKey, "name"]}
                   rules={[{ required: true, message: "Missing add-on name" }]}
                 >
                   <Input placeholder="Add-on name" />
@@ -222,7 +204,6 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
                 <Form.Item
                   {...restField}
                   name={[name, "price"]}
-                  fieldKey={[fieldKey, "price"]}
                   rules={[{ required: true, message: "Missing add-on price" }]}
                 >
                   <InputNumber min={0} placeholder="Price" />
@@ -237,12 +218,11 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
         )}
       </Form.List>
 
-      {/* Image Upload */}
       <Form.Item
         name="img"
         label="Upload Image"
         valuePropName="fileList"
-        rules={[{ required: true, message: "Please enter the price" }]}
+        rules={[{ required: true, message: "Please upload an image" }]}
         getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
       >
         <Upload name="img" listType="picture" beforeUpload={() => false}>

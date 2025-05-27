@@ -12,6 +12,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useLocation } from "react-router-dom";
 import "./SaleOrder.css";
 import Header from "./Header";
+import Footer from "./Footer";
 import moment from "moment";
 
 const trackingSteps = [
@@ -274,7 +275,7 @@ const SaleOrder = () => {
                     <div className="order-summary-right" style={{ textAlign: "right" }}>
                       <p>Subtotal: ₹{subtotal.toFixed(2)}</p>
                       <h3 style={{ color: headingColor }}>
-                        Total: ₹{total.toFixed(2)}
+                       Ex-Factory Total: ₹{total.toFixed(2)} 
                       </h3>
                     </div>
                   </div>
@@ -284,41 +285,51 @@ const SaleOrder = () => {
                 {/* Order Tracking Stepper - only visible for purchase orders */}
                 {!isSale && order.showTracking && (
                   <AccordionDetails>
-                    <div className="order-tracking">
-                      <h3 className="trackhead">Track Your Order</h3>
-                      <Stepper activeStep={currentStep} alternativeLabel>
-                        {trackingSteps.map((step, index) => (
-                          <Step key={index} completed={index <= currentStep}>
-                            <StepLabel
-                              StepIconComponent={() => (
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "center",
-                                    color: index <= currentStep ? "#388e3c" : "#cccccc",
-                                  }}
-                                >
-                                  <i
-                                    className={step.icon}
-                                    style={{
-                                      fontSize: "24px",
-                                      color: index <= currentStep ? "#388e3c" : "#cccccc",
-                                    }}
-                                  />
-                                  <span style={{ fontSize: "12px", marginTop: "4px" }}>
-                                    {index <= currentStep ? "Done" : "Pending"}
-                                  </span>
-                                </div>
-                              )}
-                            >
-                              {step.label}
-                            </StepLabel>
-                          </Step>
-                        ))}
-                      </Stepper>
-                    </div>
-                  </AccordionDetails>
+  <div className="order-tracking">
+    <h3 className="trackhead">Track Your Order</h3>
+
+    <div className="stepper-wrapper">
+      <Stepper activeStep={currentStep} alternativeLabel>
+        {trackingSteps.map((step, index) => (
+          <Step key={index} completed={index <= currentStep}>
+            <StepLabel
+              StepIconComponent={() => (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    color: index <= currentStep ? "#388e3c" : "#cccccc",
+                  }}
+                >
+                  <i
+                    className={step.icon}
+                    style={{
+                      fontSize: "22px", // smaller icon
+                      color: index <= currentStep ? "#388e3c" : "#cccccc",
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontSize: "10px", // smaller label text
+                      marginTop: "2px",
+                      whiteSpace: "nowrap", // prevent wrapping
+                    }}
+                  >
+                    {index <= currentStep ? "Done" : "Pending"}
+                  </span>
+                </div>
+              )}
+            >
+              <span className="step-label">{step.label}</span>
+            </StepLabel>
+          </Step>
+        ))}
+      </Stepper>
+    </div>
+  </div>
+</AccordionDetails>
+
                 )}
 
 <AccordionDetails>
@@ -414,6 +425,7 @@ const SaleOrder = () => {
           );
         })
       )}
+      <Footer/>
     </div>
   );
 };
