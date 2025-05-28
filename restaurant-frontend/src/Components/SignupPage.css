@@ -118,3 +118,49 @@
   .aligin-center {
     text-align: center;
   }
+
+  @media (max-width: 1024px) {
+  .signup-form {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .signup-card {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .signup-form {
+    grid-template-columns: 1fr !important; /* One column layout */
+    gap: 1rem;
+  }
+
+  .form-field {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .signup-form {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .signup-button {
+    width: 100%;
+  }
+
+  .signup-heading {
+    font-size: 1.25rem;
+  }
+
+  .signup-container {
+    padding: 1rem;
+  }
+
+  .signup-card {
+    padding: 1rem;
+  }
+}

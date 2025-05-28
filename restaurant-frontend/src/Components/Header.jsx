@@ -136,7 +136,7 @@ const handleProfileClick = () => {
   onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
 >
   {userRole === "guest"
-    ? "👋 Welcome, Guest!"
+    ? "👋 Hi, Guest!"
     : username && userId && !vendorName
     ? `👤 Hello, ${username}`
     : !username && vendorName
