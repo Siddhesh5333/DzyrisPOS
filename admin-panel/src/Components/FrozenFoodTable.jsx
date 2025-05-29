@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Table, Button, message, Modal, Popconfirm } from "antd";
 import axios from "axios";
 import FrozenFood from "./FrozenFood"; // Assuming this is the same component as provided earlier
+import {baseURL} from './api'
 
 const FrozenFoodTable = () => {
   const [frozenFoods, setFrozenFoods] = useState([]);
@@ -12,7 +13,7 @@ const FrozenFoodTable = () => {
   useEffect(() => {
     const fetchFrozenFoods = async () => {
       try {
-        const response = await axios.get("https://dev.digitalexamregistration.com/api/getFrozenFood");
+        const response = await axios.get(`${baseURL}/getFrozenFood`);
         setFrozenFoods(response.data);
       } catch (error) {
         message.error("Error fetching frozen food items.");
@@ -26,7 +27,7 @@ const FrozenFoodTable = () => {
   // Handle the delete action
   const handleDelete = async (id) => {
     try {
-      const response = await axios.delete(`https://dev.digitalexamregistration.com/api/deleteFrozenFood/${id}`);
+      const response = await axios.delete(`${baseURL}/deleteFrozenFood/${id}`);
       if (response.status === 200) {
         message.success("Frozen food item deleted successfully");
         // Refresh the list after deletion

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "../Services/Api"; // Ensure this points to your Axios setup
 import "./Login.css"; // Import your CSS for styling
+import {baseURL} from "../api";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -35,7 +36,7 @@ function Login() {
     }
 
     try {
-      const response = await axios.post("https://dev.digitalexamregistration.com/api/login", {
+      const response = await axios.post(`${baseURL}/login`, {
         username,
         password,
       });

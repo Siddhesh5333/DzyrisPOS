@@ -14,6 +14,7 @@ import "./SaleOrder.css";
 import Header from "./Header";
 import Footer from "./Footer";
 import moment from "moment";
+import {baseURL} from "./api";
 
 const trackingSteps = [
   { label: "Booked", status: "booked", icon: "fas fa-cart-plus" },
@@ -49,7 +50,7 @@ const SaleOrder = () => {
       status: 'received',
     };
   
-    axios.put(`https://dev.digitalexamregistration.com/api/updateOrder/${order.orderNumber}`, updatedOrder)
+    axios.put(`${baseURL}/updateOrder/${order.orderNumber}`, updatedOrder)
       .then(res => {
         console.log('Order updated', res.data);
   
@@ -63,7 +64,7 @@ const SaleOrder = () => {
           }));
   
           cart.forEach(item => {
-            axios.post("https://dev.digitalexamregistration.com/api/addVendorInventory", item)
+            axios.post(`${baseURL}/addVendorInventory`, item)
               .then(inventoryRes => {
                 console.log('Vendor inventory updated:', inventoryRes.data);
               })
@@ -106,8 +107,8 @@ const SaleOrder = () => {
       try {
         // Fetch orders and restaurant data in parallel
         const [orderRes, restaurantRes] = await Promise.all([
-          axios.get(`https://dev.digitalexamregistration.com/api/getOrder?vendorId=${vendorId}`),
-          axios.get("https://dev.digitalexamregistration.com/api/getRestaurant"),
+          axios.get(`${baseURL}/getOrder?vendorId=${vendorId}`),
+          axios.get(`${baseURL}/getRestaurant`),
         ]);
   
         // Set the restaurants data
@@ -249,7 +250,7 @@ const SaleOrder = () => {
                             <div className="order-item" key={index} style={{ marginBottom: "10px" }}>
                               <div className="order-item-info" style={{ display: "flex", gap: "10px" }}>
                                 <img
-                                  src={item.imgPath ? `https://dev.digitalexamregistration.com/api/${item.imgPath}` : "/path/to/default-image.jpg"}
+                                  src={item.imgPath ? `${baseURL}/${item.imgPath}` : "/path/to/default-image.jpg"}
                                   alt={item.name}
                                   className="item-image"
                                   style={{ width: "60px", height: "60px", borderRadius: "8px" }}
@@ -344,7 +345,7 @@ const SaleOrder = () => {
                 // Call the reduce inventory API for each item
                 for (const item of order.cart) {
                   try {
-                    await axios.post('https://dev.digitalexamregistration.com/api/reduceVendorInventory', {
+                    await axios.post(`${baseURL}/reduceVendorInventory`, {
                       vendorId: item.vendorId,
                       restaurantId: item.restaurantId,
                       itemId: item._id,   // This should be the menu item ID
@@ -414,12 +415,6 @@ const SaleOrder = () => {
     }
   </div>
 </AccordionDetails>
-
-
-
-
-
-
               </Accordion>
             </div>
           );

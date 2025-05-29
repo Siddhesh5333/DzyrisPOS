@@ -2,6 +2,7 @@ import React, { useState, useContext } from "react";
 import "./ItemModal.css";
 import { CartContext } from "./CartContext"; // Import CartContext
 import ConfirmationModal from "./ConfirmationModal"; // Import the ConfirmationModal
+import {baseURL} from "./api";
 
 const ItemModal = ({ item, closeModal }) => {
   const { cart, addToCart } = useContext(CartContext); // Using CartContext
@@ -105,7 +106,7 @@ const ItemModal = ({ item, closeModal }) => {
         {/* Item Image */}
         <div className="item-img-container">
           <img
-            src={`https://dev.digitalexamregistration.com/api/${item.imgPath}`} // Use the correct path from backend
+            src={`${baseURL}/${item.imgPath}`} // Use the correct path from backend
             alt={item.name}
             className="menu-img"
           />

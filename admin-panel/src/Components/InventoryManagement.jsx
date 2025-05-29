@@ -9,6 +9,7 @@ import {
   Form,
 } from "antd";
 import { useNavigate, useLocation } from "react-router-dom";
+import {baseURL} from "./api";
 import axios from "./Services/Api";
 import "./InventoryManagement.css"; // 👈 Add this line for custom styles
 
@@ -177,7 +178,7 @@ const InventoryManagement = () => {
                 key: "imgPath",
                 render: (imgPath) => (
                   <img
-                    src={`https://dev.digitalexamregistration.com/api/${imgPath}`}
+                    src={`${baseURL}/${imgPath}`}
                     alt="Menu Item"
                     className="menu-img"
                   />

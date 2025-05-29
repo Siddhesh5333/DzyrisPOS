@@ -13,6 +13,7 @@ import { useLocation } from "react-router-dom";
 import "./OrderConfirmation.css";
 import Header from "./Header";
 import moment from "moment";
+import {baseURL} from "./api";
 
 const OrderConfirmation = () => {
   const location = useLocation();
@@ -44,7 +45,7 @@ const OrderConfirmation = () => {
 
       try {
         const response = await axios.get(
-          `https://dev.digitalexamregistration.com/api/getOrder?vendorId=${vendorId}`
+          `${baseURL}/getOrder?vendorId=${vendorId}`
         );
         if (response.data && response.data.length === 0) {
           setOrders([]);
@@ -170,7 +171,7 @@ const OrderConfirmation = () => {
                             <div className="order-item" key={index}>
                               <div className="order-item-info">
                                 <img
-                                  src={item.imgPath ? `https://dev.digitalexamregistration.com/api/${item.imgPath}` : "/path/to/default-image.jpg"}
+                                  src={item.imgPath ? `${baseURL}/${item.imgPath}` : "/path/to/default-image.jpg"}
                                   alt={item.name}
                                   className="item-image"
                                   onError={(e) => {

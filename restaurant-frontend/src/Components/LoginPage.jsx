@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "./api";
 import "./LoginPage.css";
+import {baseURL} from "./api";
 
 function LoginPage() {
   const [username, setUsername] = useState("");
@@ -18,7 +19,7 @@ function LoginPage() {
     setError(null); // Reset error message if any
 
     try {
-      const response = await axios.post("https://dev.digitalexamregistration.com/api/login", {
+      const response = await axios.post(`${baseURL}/login`, {
         username,
         password,
       });

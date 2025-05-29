@@ -5,6 +5,7 @@ import "jspdf-autotable";
 import moment from "moment";
 import { toWords } from "number-to-words";
 import api from "../Components/Services/Api"
+import {baseURL} from "./api"
 
 export const generateInvoicePDF = async (order, vendorList = []) => {
   const { orderNumber, cart = [], subtotal = 0, taxes = 0, total = 0, date } = order;
@@ -127,7 +128,7 @@ export const generateInvoicePDF = async (order, vendorList = []) => {
 // Fetch vendor list
 const fetchVendorList = async () => {
   try {
-    const { data } = await axios.get("https://dev.digitalexamregistration.com/api/getVendor");
+    const { data } = await axios.get(`${baseURL}/getVendor`);
     return data || [];
   } catch (error) {
     console.error("Failed to fetch vendor list:", error);

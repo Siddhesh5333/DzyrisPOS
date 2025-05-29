@@ -95,3 +95,94 @@
   height: 75px;
   width:80px;
 }
+
+.hamburger-btn {
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  color: #333;
+  cursor: pointer;
+  margin-right: 1rem;
+}
+
+.menu-wrapper {
+  flex-direction: column;
+  position: absolute;
+  top: 70px;
+  left: 0;
+  width: 100%;
+  background: white;
+  z-index: 999;
+  padding: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+
+
+.btn-rotate {
+  position: relative;
+  padding: 0.5rem;
+  margin-left: 0.5rem;
+  border: none;
+  background-color: white;
+  color: #ff0040;
+  font-size: 16px;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  z-index: 1;
+}
+
+.btn-rotate::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: conic-gradient(
+    red, orange, yellow, green, blue, indigo, violet, red
+  );
+  animation: rotate 2s linear infinite;
+  z-index: -1;
+  border-radius: 10px;
+}
+
+.btn-rotate::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  background-color: white;
+  z-index: -1;
+  border-radius: 6px;
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+
+
+@media (min-width: 768px) {
+  .menu-wrapper {
+    position: static;
+    flex-direction: row;
+    padding: 0;
+    box-shadow: none;
+    background: none;
+  }
+
+  .hamburger-btn {
+    display: none;
+  }
+}
+

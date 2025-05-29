@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Form, Input, Select, Upload, Button, message, Switch } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import axios from "./Services/Api";
-
+import {baseURL} from "./api";
 const { Option } = Select;
 
 const AddRestaurant = ({ restaurantData, onUpdateSuccess }) => {
@@ -21,7 +21,7 @@ const AddRestaurant = ({ restaurantData, onUpdateSuccess }) => {
                 uid: "-1",
                 name: "existing-image",
                 status: "done",
-                url: `https://dev.digitalexamregistration.com${restaurantData.imgPath}`,
+                url: `${baseURL}${restaurantData.imgPath}`,
               },
             ]
           : [],
@@ -50,8 +50,8 @@ const AddRestaurant = ({ restaurantData, onUpdateSuccess }) => {
       }
 
       const endpoint = isEditing
-        ? `https://dev.digitalexamregistration.com/api/editRestaurant/${restaurantData._id}`
-        : "https://dev.digitalexamregistration.com/api/addRestaurant";
+        ? `${baseURL}/editRestaurant/${restaurantData._id}`
+        : `${baseURL}/addRestaurant`;
 
       const method = isEditing ? "put" : "post";
 

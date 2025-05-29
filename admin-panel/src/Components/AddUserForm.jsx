@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Form, Input, Select, Button, message } from "antd";
 import axios from "./Services/Api"; // Ensure Axios is set up properly
+import {baseURL} from "./api"
 
 const AddUserForm = ({ loggedInUser }) => {
   const [form] = Form.useForm();
@@ -17,7 +18,7 @@ const AddUserForm = ({ loggedInUser }) => {
         }
 
         const response = await axios.get(
-          "https://dev.digitalexamregistration.com/api/getVendor",
+          `${baseURL}/getVendor`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -52,7 +53,7 @@ const AddUserForm = ({ loggedInUser }) => {
 
     try {
       const response = await axios.post(
-        "https://dev.digitalexamregistration.com/api/addUser",
+        `${baseURL}/addUser`,
         values,
         {
           headers: {

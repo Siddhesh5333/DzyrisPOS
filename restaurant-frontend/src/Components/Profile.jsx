@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import "./Profile.css"; // Import the CSS file
+import api from './api';
 
 const Profile = () => {
   const { id } = useParams();
@@ -13,8 +14,8 @@ const Profile = () => {
   useEffect(() => {
     const fetchVendor = async () => {
       try {
-        const response = await axios.get(
-          `https://dev.digitalexamregistration.com/api/getVendor/${id}`
+        const response = await api.get(
+          `/getVendor/${id}`
         );
         const vendorData = response.data.vendor || response.data;
         setVendor(vendorData);

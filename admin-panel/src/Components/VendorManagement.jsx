@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Form, Input, Select, Button, message } from "antd";
 import axios from "axios";
-
+import{baseURL} from "./api"
 const { Option } = Select;
 
 const VendorManagement = ({ vendorData, onSubmit }) => {
@@ -115,7 +115,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
 
     try {
       let response;
-      const endpoint = `https://dev.digitalexamregistration.com/api/editVendor/${values.vendorId}`; // Use vendorId in the URL
+      const endpoint = `${baseURL}/editVendor/${values.vendorId}`; // Use vendorId in the URL
 
       // Check if it's editing mode and make PUT request
       if (isEditing && values.vendorId) {
@@ -123,7 +123,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
         message.success("Vendor details updated successfully!");
       } else {
         // If adding new vendor, make POST request
-        response = await axios.post("https://dev.digitalexamregistration.com/api/addVendor", requestData);
+        response = await axios.post(`${baseURL}/addVendor`, requestData);
         message.success("Vendor details added successfully!");
       }
 

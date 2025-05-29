@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Row, Col, List, message, Select, Typography, Spin } from "antd";
 import axios from "axios";
+import {baseURL} from "./api"
 
 const { Option } = Select;
 const { Title } = Typography;
@@ -23,7 +24,7 @@ const ViewVendorPricing = () => {
       setLoadingVendors(true);
       try {
         const response = await axios.get(
-          "https://dev.digitalexamregistration.com/getVendor"
+          `${baseURL}/getVendor`
         );
         console.log("Vendors API Response:", response.data); // Debug API response
 
@@ -51,7 +52,7 @@ const ViewVendorPricing = () => {
       setLoadingRestaurants(true);
       try {
         const response = await axios.get(
-          "https://dev.digitalexamregistration.com/api/getRestaurant",
+          `${baseURL}/getRestaurant`,
           { params: { vendorId: selectedVendor } }
         );
         console.log("Restaurants API Response:", response.data); // Debug API response
@@ -74,7 +75,7 @@ const ViewVendorPricing = () => {
       setLoadingMenuItems(true);
       try {
         const response = await axios.get(
-          "https://dev.digitalexamregistration.com/api/getProductPricing",
+          `{baseURL}/getProductPricing`,
           { params: { restaurantId: selectedRestaurant, vendorId: selectedVendor } }
         );
 

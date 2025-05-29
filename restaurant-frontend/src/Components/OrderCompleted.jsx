@@ -12,6 +12,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import moment from "moment";
 import "./OrderConfirmation.css"; // Reuse the same styles
 import Header from "./Header";
+import {baseURL} from "./api";
 
 const OrderCompleted = () => {
   const location = useLocation();
@@ -82,7 +83,7 @@ const OrderCompleted = () => {
                             <div className="order-item" key={index}>
                               <div className="order-item-info">
                                 <img
-                                  src={item.imgPath ? `https://dev.digitalexamregistration.com/api/${item.imgPath}` : "/path/to/default-image.jpg"}
+                                  src={item.imgPath ? `${baseURL}/${item.imgPath}` : "/path/to/default-image.jpg"}
                                   alt={item.name}
                                   className="item-image"
                                   onError={(e) => {

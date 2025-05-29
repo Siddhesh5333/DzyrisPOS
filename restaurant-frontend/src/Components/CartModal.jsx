@@ -3,6 +3,8 @@ import React, { useContext, useState, useEffect } from "react";
 import { CartContext } from "./CartContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./CartModal.css";
+import { Payment } from "./Payment";
+import api, { baseURL } from "./api"
 
 const CartModal = ({ closeModal }) => {
   const { cart, addToCart, removeFromCart, clearCart } = useContext(CartContext);
@@ -88,7 +90,7 @@ const CartModal = ({ closeModal }) => {
     if (isExistingUser ) {
       const fetchCustomers = async () => {
         try {
-          const response = await fetch("https://dev.digitalexamregistration.com/api/getCustomerProductPricing");
+          const response = await fetch(`${baseURL}/getCustomerProductPricing`);
           const data = await response.json();
 
           if (data && Array.isArray(data)) {
@@ -148,6 +150,8 @@ const CartModal = ({ closeModal }) => {
       }
     }
 
+    localStorage.setItem('cart_null_sale', '[]')
+
     const vendorId = localStorage.getItem("vendorId");
     if (!vendorId) {
       console.error("Vendor ID is missing.");
@@ -192,7 +196,7 @@ const CartModal = ({ closeModal }) => {
     console.log("Order Details:", orderDetails);
 
     try {
-      const response = await fetch("https://dev.digitalexamregistration.com/api/placeOrder", {
+      const response = await fetch(`${baseURL}/placeOrder`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -298,7 +302,7 @@ const CartModal = ({ closeModal }) => {
   {cart.map((item, index) => (
     <div className="cart-item" key={index}>
       <img
-        src={`https://dev.digitalexamregistration.com/api/${item.imgPath}`}
+        src={`${baseURL}/${item.imgPath}`}
         alt={item.name}
         className="item-image"
         onError={(e) => {
@@ -404,6 +408,10 @@ const CartModal = ({ closeModal }) => {
                 Place Order
               </button>
             </div>
+
+            {/* <div>
+              <Payment />
+            </div> */}
           </>
         )}
       </div>

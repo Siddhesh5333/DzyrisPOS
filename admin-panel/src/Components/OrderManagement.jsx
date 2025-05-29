@@ -6,6 +6,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import moment from "moment";
 import { generateInvoicePDF } from "../Components/generateInvoicePDF";
 import './OrderManagement.css';
+import {baseURL} from "./api"
 
 const OrderManagement = () => {
   const [orders, setOrders] = useState([]);
@@ -87,7 +88,7 @@ const OrderManagement = () => {
 
   const fetchVendorNames = async (vendorIds) => {
     try {
-      const { data } = await axios.get("https://dev.digitalexamregistration.com/api/getVendor");
+      const { data } = await axios.get(`${baseURL}/getVendor`);
       const vendorMap = {};
       data.forEach(vendor => {
         vendorMap[vendor._id] = vendor.vendorName;

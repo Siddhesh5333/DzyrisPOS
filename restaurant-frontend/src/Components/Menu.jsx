@@ -4,6 +4,7 @@ import "./Menu.css";
 import { CartContext } from "./CartContext";
 import vegLogo from "../img/veg.png";
 import nonVegLogo from "../img/nonveg.png";
+import {baseURL} from "./api"
 
 const Menu = ({ restaurant, priceType: initialPriceType }) => {
   const { cart, addToCart, removeFromCart } = useContext(CartContext);
@@ -16,11 +17,13 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
   const [selectedSubType, setSelectedSubType] = useState("All");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchVendors = async () => {
       try {
-        const response = await fetch("https://dev.digitalexamregistration.com/api/getVendor");
+        const response = await fetch(`${baseURL}/getVendor`);
         if (!response.ok) throw new Error("Failed to fetch vendors");
         const data = await response.json();
 
@@ -46,7 +49,7 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
       if (!restaurant) return;
       try {
         const response = await fetch(
-          `https://dev.digitalexamregistration.com/api/getMenuItems?restaurantId=${restaurant._id}`
+          `${baseURL}/getMenuItems?restaurantId=${restaurant._id}`
         );
         if (!response.ok) throw new Error("Failed to fetch menu items");
         const data = await response.json();
@@ -73,7 +76,7 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
 
       try {
         const response = await fetch(
-          `https://dev.digitalexamregistration.com/api/getProductPricing?vendorId=${selectedVendor._id}&restaurantId=${restaurant._id}`
+          `${baseURL}/getProductPricing?vendorId=${selectedVendor._id}&restaurantId=${restaurant._id}`
         );
         if (!response.ok) throw new Error("Failed to fetch product pricing");
 
@@ -118,11 +121,13 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
   const availableSubTypes = ["All", ...availableSubTypesRaw.filter(st => st !== "Others"), "Others"];
 
   const filteredItems = updatedMenuItems.filter((item) => {
-    const typeMatch = selectedType === "All" || item.type === selectedType;
-    const itemSubType = item.subType ? item.subType : "Others";
-    const subTypeMatch = selectedSubType === "All" || itemSubType === selectedSubType;
-    return typeMatch && subTypeMatch;
-  });
+  const typeMatch = selectedType === "All" || item.type === selectedType;
+  const itemSubType = item.subType ? item.subType : "Others";
+  const subTypeMatch = selectedSubType === "All" || itemSubType === selectedSubType;
+  const searchMatch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+  return typeMatch && subTypeMatch && searchMatch;
+});
+
 
   const handleAddToCart = (item) => {
     addToCart({ ...item, quantity: 1, addOns: [] });
@@ -147,6 +152,15 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
   if (isLoading) return <div>Loading...</div>;
 
   return (
+    <div>
+<input
+  type="text"
+  placeholder="Search menu item..."
+  className="search-bar"
+  value={searchQuery}
+  onChange={(e) => setSearchQuery(e.target.value)}
+/>
+
     <section className="menu my-8">
       <div className="menu-head">
         <h2 className="Restitle">{restaurant.name} - Menu</h2>
@@ -196,7 +210,7 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
               <div key={index} className="menu-card">
                 <img src={item.type === "Veg" ? vegLogo : nonVegLogo} alt={item.type} className="food-logo" />
                 <img
-                  src={`https://dev.digitalexamregistration.com/api/${item.imgPath}`}
+                  src={`${baseURL}/${item.imgPath}`}
                   alt={item.name}
                   className="menu-img"
                 />
@@ -220,6 +234,7 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
         </div>
       )}
     </section>
+    </div>
   );
 };
 

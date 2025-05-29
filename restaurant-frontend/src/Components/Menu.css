@@ -11,6 +11,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-top: -4%;
   }
   
   .menu-grid {
@@ -151,4 +152,30 @@
 
 .hidden {
   display: none;
+}
+.search-bar {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 15px;
+  margin: 20px auto;
+  display: block;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  font-size: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+@media (max-width: 768px) {
+
+  .search-bar {
+    width: 70%;
+    font-size: 15px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .search-bar {
+    font-size: 14px;
+  }
 }

@@ -5,6 +5,7 @@ import Restaurants from "./Restaurants";
 import Menu from "./Menu";
 import axios from "axios";
 import Footer from "./Footer";
+import {baseURL} from "./api"
 
 const Home = () => {
   const location = useLocation();
@@ -72,7 +73,7 @@ if (isGuest === "true" && restaurantId) {
 
     const fetchRestaurants = async () => {
       try {
-        const res = await axios.get(`https://dev.digitalexamregistration.com/api/getRestaurant`);
+        const res = await axios.get(`${baseURL}/getRestaurant`);
         const allRestaurants = res.data;
 
         const filtered = allRestaurants.filter(r => {

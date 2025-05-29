@@ -206,9 +206,9 @@ const Production = () => {
           </div>
         }
       >
-        <h4 style={{ fontSize: "13px", marginBottom: "8px" }}>Menu Items & Quantities</h4>
+        <h4 style={{ fontSize: "15px", marginBottom: "8px" }}>Menu Items & Quantities</h4>
         {entry.quantities && typeof entry.quantities === "object" ? (
-          <table style={{ width: "40%", borderCollapse: "collapse", fontSize: "12px" }}>
+          <table style={{ width: "80%" , textAlign:"center", borderCollapse: "collapse", fontSize: "13px"}}>
             <thead>
               <tr>
                 <th style={{ border: "1px solid #ccc", padding: "4px" }}>Item</th>

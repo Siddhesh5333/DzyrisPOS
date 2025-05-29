@@ -10,9 +10,9 @@ router.post('/addVendor', async (req, res) => {
 
   try {
     const { 
-      emailId,
-      mobileNumber,
-      phoneNumber,
+      email,
+      mobile,
+      phone,
       vendorId,
       vendorName,
       vendorAddress,
@@ -22,15 +22,15 @@ router.post('/addVendor', async (req, res) => {
     } = req.body;
 
     // Validate that all required fields are provided
-    if (!emailId || !mobileNumber || !city || !vendorId || !vendorName || !vendorAddress || !state) {
+    if (!email || !mobile || !city || !vendorId || !vendorName || !vendorAddress || !state) {
       return res.status(400).json({ error: "All fields (vendorId, emailId, mobileNumber, city, vendorName, vendorAddress, state) are required" });
     }
 
     // Create a new Vendor document (mapping frontend fields to backend model)
     const newVendor = new Vendor({
-      email: emailId,
-      mobile: mobileNumber,
-      phone: phoneNumber,
+      email,
+      mobile,
+      phone,
       vendorId,
       vendorName,
       vendorAddress,

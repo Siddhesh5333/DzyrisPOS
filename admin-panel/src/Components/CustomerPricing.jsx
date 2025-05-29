@@ -12,6 +12,7 @@ import {
   Divider,
 } from "antd";
 import axios from "axios";
+import {baseURL} from "./api"
 
 const { Option } = Select;
 
@@ -33,7 +34,7 @@ const CustomerPricing = () => {
     const fetchVendors = async () => {
       try {
         const response = await axios.get(
-          "https://dev.digitalexamregistration.com/api/getVendor"
+          `${baseURL}/getVendor`
         );
         setVendors(response.data);
         const vendorId = localStorage.getItem("vendorId");
@@ -53,7 +54,7 @@ const CustomerPricing = () => {
       setLoadingCustomers(true);
       try {
         const response = await axios.get(
-          `https://dev.digitalexamregistration.com/api/getCustomerPrices/${selectedVendor}/null`
+          `${baseURL}/getCustomerPrices/${selectedVendor}/null`
         );
         setExistingCustomers(response.data);
       } catch (error) {
@@ -80,7 +81,7 @@ const CustomerPricing = () => {
 
       try {
         const restResponse = await axios.get(
-          "https://dev.digitalexamregistration.com/api/getRestaurant"
+          `${baseURL}/getRestaurant`
         );
         const allRestaurants = restResponse.data;
 
@@ -95,7 +96,7 @@ const CustomerPricing = () => {
 
         for (const rest of filteredRestaurants) {
           const menuResponse = await axios.get(
-            "https://dev.digitalexamregistration.com/api/getMenuItems",
+            `${baseURL}/getMenuItems`,
             {
               params: {
                 vendorId: selectedVendor,
@@ -202,8 +203,8 @@ const CustomerPricing = () => {
     };
 
     const url = isNewCustomer
-      ? "https://dev.digitalexamregistration.com/api/addCustomerProductPricing"
-      : `https://dev.digitalexamregistration.com/api/updateCustomerProductPricing/${selectedCustomer}`;
+      ? `${baseURL}/addCustomerProductPricing`
+      : `${baseURL}/updateCustomerProductPricing/${selectedCustomer}`;
 
     const method = isNewCustomer ? "post" : "put";
 

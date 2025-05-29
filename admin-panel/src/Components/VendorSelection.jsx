@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Select, message, Typography } from "antd";
 import axios from "./Services/Api"; // Ensure Axios is set up properly
-
+import {baseURL} from "./api"
 const { Option } = Select;
 const { Title } = Typography; // Import Typography for headings
 
@@ -21,7 +21,7 @@ const VendorSelection = ({ onVendorSelect }) => {
         }
 
         const response = await axios.get(
-          "https://dev.digitalexamregistration.com/api/getVendor",
+          `${baseURL}/getVendor`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

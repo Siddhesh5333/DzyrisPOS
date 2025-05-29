@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./Restaurants.css";
 import Menu from "./Menu";
+import {baseURL} from "./api";
 
 // 💡 Receive priceType from props
 const Restaurants = ({ priceType }) => {
@@ -13,7 +14,7 @@ const Restaurants = ({ priceType }) => {
     const fetchRestaurants = async () => {
       try {
         const vendorId = localStorage.getItem("vendorId")?.trim();
-        const response = await axios.get(`https://dev.digitalexamregistration.com/api/getRestaurant`);
+        const response = await axios.get(`${baseURL}/getRestaurant`);
         let allRestaurants = response.data;
 
         // Filter restaurants based on priceType
@@ -38,7 +39,7 @@ let filteredRestaurants = allRestaurants.filter((restaurant) => {
             if (!restaurant.price) {
               try {
                 const menuResponse = await axios.get(
-                  `https://dev.digitalexamregistration.com/api/getMenuItems?restaurantId=${restaurant._id}`
+                  `${baseURL}/getMenuItems?restaurantId=${restaurant._id}`
                 );
                 const menuItems = menuResponse.data;
                 const minPrice = Math.min(...menuItems.map((item) => item.price || Infinity));
@@ -100,7 +101,7 @@ let filteredRestaurants = allRestaurants.filter((restaurant) => {
             onClick={() => handleRestaurantClick(restaurant)}
           >
             <img
-              src={`https://dev.digitalexamregistration.com/api/${restaurant.imgPath}`}
+              src={`${baseURL}/${restaurant.imgPath}`}
               alt={`${restaurant.name} logo`}
               className="restaurant-img"
               style={{ width: "100px", height: "100px", objectFit: "cover" }}

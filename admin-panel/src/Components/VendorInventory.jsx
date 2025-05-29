@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Select, Table, Input, Button, message, Modal, Form } from "antd";
 import axios from "./Services/Api";
-
+import {baseURL} from './api'
 const { Option } = Select;
 
 const VendorInventory = () => {
@@ -160,7 +160,7 @@ const VendorInventory = () => {
                 key: "imgPath",
                 render: (imgPath) => (
                   <img
-                    src={`https://dev.digitalexamregistration.com/api/${imgPath}`}
+                    src={`${baseURL}/${imgPath}`}
                     alt="Menu Item"
                     style={{
                       width: "50px",

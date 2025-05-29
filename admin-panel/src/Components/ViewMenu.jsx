@@ -6,6 +6,7 @@ import {
 import { UploadOutlined } from '@ant-design/icons';
 import { Switch } from 'antd';
 import axios from './Services/Api';
+import {baseURL} from './api';
 
 const ViewMenu = () => {
   const [restaurants, setRestaurants] = useState([]);
@@ -67,7 +68,7 @@ const ViewMenu = () => {
       uid: '-1',
       name: 'image.png',
       status: 'done',
-      url: `https://dev.digitalexamregistration.com/api/${item.imgPath}`
+      url: `${baseURL}/${item.imgPath}`
     }] : []);
   };
 
@@ -135,7 +136,7 @@ const ViewMenu = () => {
               }}
             >
               <img
-                src={`https://dev.digitalexamregistration.com/api/${restaurant.imgPath}`}
+                src={`${baseURL}/${restaurant.imgPath}`}
                 alt={restaurant.name}
                 style={{ width: '30%', height: '75px', objectFit: 'cover' }}
               />
@@ -147,7 +148,7 @@ const ViewMenu = () => {
         <>
           <h3>{selectedRestaurant.name} - Menu</h3>
           <img
-            src={`https://dev.digitalexamregistration.com/api/${selectedRestaurant.imgPath}`}
+            src={`${baseURL}/${selectedRestaurant.imgPath}`}
             alt={selectedRestaurant.name}
             style={{ width: '14%', height: '155px', objectFit: 'cover' }}
           />
@@ -164,7 +165,7 @@ const ViewMenu = () => {
                   key: 'imgPath',
                   render: (imgPath) => (
                     <img
-                      src={`https://dev.digitalexamregistration.com/api/${imgPath}`}
+                      src={`${baseURL}/${imgPath}`}
                       alt="Menu Item"
                       style={{ width: '50px', height: '50px', objectFit: 'cover' }}
                     />

@@ -17,6 +17,7 @@ import {
   MinusCircleOutlined,
 } from "@ant-design/icons";
 import axios from "./Services/Api";
+import {baseURL} from "./api"
 
 const { Option } = Select;
 
@@ -73,7 +74,7 @@ const AddMenuItem = ({ menuItemData, onUpdateSuccess }) => {
                 uid: "-1",
                 name: "existing-image",
                 status: "done",
-                url: `https://dev.digitalexamregistration.com${menuItemData.imgPath}`,
+                url: `${baseURL}${menuItemData.imgPath}`,
               },
             ]
           : [],

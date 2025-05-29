@@ -1,0 +1,90 @@
+/* Container styling */
+.refund-container {
+  max-width: 1000px;
+  margin: 3rem auto;
+  padding: 2.5rem 2rem;
+  background: #f7f4fc; /* light pastel purple */
+  border-radius: 20px;
+  box-shadow: 0 15px 30px rgba(109, 52, 148, 0.15);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #6e2a3d; /* deep purple */
+}
+
+/* Main Title */
+.refund-title {
+  font-size: 2.75rem;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 2.5rem;
+  text-shadow: 1px 1px 2px rgba(109, 52, 148, 0.3);
+  letter-spacing: 0.05em;
+}
+
+/* Section container */
+.refund-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #d9c8f9;
+}
+
+/* Section Heading */
+.refund-heading {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  border-left: 5px solid #6d3494;
+  padding-left: 0.75rem;
+  color: #911356;
+}
+
+/* List style */
+.refund-list {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  line-height: 1.7;
+  font-size: 1.1rem;
+  color: #4b3a6b;
+}
+
+/* Paragraph text */
+.refund-text {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #4b3a6b;
+  padding-left: 0.25rem;
+}
+
+/* Contact info list */
+.refund-contact-list {
+  list-style: none;
+  padding-left: 0;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #4b3a6b;
+}
+
+.refund-contact-list li {
+  margin-bottom: 0.5rem;
+}
+
+/* Strong tags */
+strong {
+  color: #7c4dff;
+  font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .refund-container {
+    margin: 2rem 1rem;
+    padding: 2rem 1.25rem;
+  }
+
+  .refund-title {
+    font-size: 2.25rem;
+  }
+
+  .refund-heading {
+    font-size: 1.5rem;
+  }
+}

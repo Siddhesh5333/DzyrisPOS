@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Form, Input, Select, Button, message, Row, Col } from "antd";
 import axios from "axios";
-
+import {baseURL} from "./api"
 const { Option } = Select;
 
 const VendorProductPricing = () => {
@@ -17,7 +17,7 @@ const VendorProductPricing = () => {
   useEffect(() => {
     const fetchVendors = async () => {
       try {
-        const response = await axios.get("https://dev.digitalexamregistration.com/api/getVendor");
+        const response = await axios.get(`${baseURL}/getVendor`);
         setVendors(response.data);
   
         const roleFromStorage = localStorage.getItem("role");
@@ -38,7 +38,7 @@ const VendorProductPricing = () => {
     const fetchRestaurants = async () => {
       if (!selectedVendor) return;
       try {
-        const response = await axios.get("https://dev.digitalexamregistration.com/api/getRestaurant");
+        const response = await axios.get(`${baseURL}/getRestaurant`);
         const allRestaurants = response.data;
 
         const filteredRestaurants = allRestaurants.filter((restaurant) => {
@@ -63,13 +63,13 @@ const VendorProductPricing = () => {
     const fetchMenuItemsAndPricing = async () => {
       if (!selectedVendor || !selectedRestaurant) return;
       try {
-        const menuResponse = await axios.get("https://dev.digitalexamregistration.com/api/getMenuItems", {
+        const menuResponse = await axios.get(`${baseURL}/getMenuItems`, {
           params: { vendorId: selectedVendor, restaurantId: selectedRestaurant },
         });
         const menuItemsData = menuResponse.data;
         setMenuItems(menuItemsData);
   
-        const pricingResponse = await axios.get("https://dev.digitalexamregistration.com/api/getProductPricing", {
+        const pricingResponse = await axios.get(`${baseURL}/getProductPricing`, {
           params: { vendorId: selectedVendor, restaurantId: selectedRestaurant },
         });
   
@@ -152,7 +152,7 @@ const VendorProductPricing = () => {
     });
   
     try {
-      const response = await axios.post("https://dev.digitalexamregistration.com/api/addProductPricing", {
+      const response = await axios.post(`${baseURL}/addProductPricing`, {
         vendorId: selectedVendor,
         restaurantId: selectedRestaurant,
         pricingData,

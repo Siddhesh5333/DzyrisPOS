@@ -10,7 +10,7 @@ import SignupPage from "./Components/SignupPage";
 import Temp from "./Components/Temp";
 import Profile from "./Components/Profile";
 import Footer from "./Components/Footer";
-
+import RefundPolicy from "./Components/RefundPolicy";
 // GuestHandler component
 const GuestHandler = ({ children }) => {
   const location = useLocation();
@@ -44,6 +44,7 @@ const App = () => {
         <Route path="/mode" element={<Mode />} />
         <Route path="/SaleOrder" element={<SaleOrder />} />
         <Route path="/vendor/:id" element={<Profile />} />
+        <Route path="/refund-policy" element={<RefundPolicy />} />
       </Routes>
     </GuestHandler>
     

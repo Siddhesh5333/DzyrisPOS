@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { useNavigate , Link} from "react-router-dom";
 import { CartContext } from "./CartContext";
-
+import {baseURL} from "./api";
 import CartModal from "./CartModal";
 import logo from "../img/DFFOODS-removebg-preview.png";
 import "./Header.css";
@@ -26,7 +26,7 @@ const Header = ({ priceType }) => {
       setUserId(storedUserId);
 
       // Fetch user info from /getUsers API
-      fetch("https://dev.digitalexamregistration.com/api/getUsers")
+      fetch(`${baseURL}/getUsers`)
         .then((res) => res.json())
         .then((users) => {
           // ✅ Fix: Match storedUserId with _id from API response
@@ -41,7 +41,7 @@ const Header = ({ priceType }) => {
     }
 
     if (storedVendorId) {
-      fetch(`https://dev.digitalexamregistration.com/api/vendors/${storedVendorId}`)
+      fetch(`${baseURL}/vendors/${storedVendorId}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.vendorName) {
@@ -90,7 +90,10 @@ const handleProfileClick = () => {
 };
 
 
-
+const handleRefundClick = () => {
+    navigate("/refund-policy");
+    setIsDropdownOpen(false);
+  };
   const handleSaleOrdersClick = () => {
     navigate("/SaleOrder");
     setIsDropdownOpen(false);
@@ -143,8 +146,24 @@ const handleProfileClick = () => {
     ? `🏢 Hello from ${vendorName}!`
     : "✨ Welcome!"}
 </span>
+
+        <button className="btn home-btn" onClick={() => window.location.href = '/home'}>
+  <i className="fas fa-home"></i> Home
+</button>
+<button className="btn about-btn">
+  <i className="fas fa-info-circle"></i> About
+</button>
+<button className="btn return-policy-btn" onClick={handleRefundClick}>
+  <i className="fas fa-undo-alt"></i> Return Policy
+</button>
+ <button className="btn orders-btn">
+      <i className="fas fa-tags"></i> Orders
+    </button>
+
+
+
         <button className="btn login-btn" onClick={toggleDropdown}>
-          <i className="fas fa-user"></i>
+          <i className="fas fa-user"></i> Profile
         </button>
 
         {isDropdownOpen && (
@@ -168,7 +187,10 @@ const handleProfileClick = () => {
 )}
 
 
-        <button className="btn" onClick={toggleCartModal}>
+        <button className="btn-rotate" onClick={toggleCartModal} hidden={!cart?.length}>
+          <i className="fas fa-shopping-cart"></i> {cart?.length || 0}
+        </button>
+        <button className="btn" onClick={toggleCartModal} hidden={cart?.length}>
           <i className="fas fa-shopping-cart"></i> {cart?.length || 0}
         </button>
       </div>

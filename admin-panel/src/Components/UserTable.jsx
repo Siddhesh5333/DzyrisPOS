@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Button, message, Popconfirm } from 'antd';
 import axios from './Services/Api'; // Correct import
-
+import {baseURL} from './api';
 const UsersTable = () => {
   const [users, setUsers] = useState([]);
 

@@ -4,6 +4,7 @@ import { Bar, Pie } from "react-chartjs-2";
 import { Chart as ChartJS, registerables } from "chart.js";
 import moment from "moment";
 import "./ReportPage.css"; // Add necessary CSS
+import {baseURL} from "./api"
 
 ChartJS.register(...registerables);
 
@@ -25,7 +26,7 @@ const ReportPage = () => {
   const fetchOrders = async () => {
     try {
       const response = await axios.get(
-        `https://dev.digitalexamregistration.com/api/getOrder?vendorId=${vendorId}&processed=${processed}`
+        `${baseURL}/getOrder?vendorId=${vendorId}&processed=${processed}`
       );
       console.log("📦 API Response:", response.data); // Debugging
 

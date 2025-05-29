@@ -1,7 +1,8 @@
 import axios from 'axios';
+export const  baseURL = 'https://dev.digitalexamregistration.com/api'
 
 const api = axios.create({
-  baseURL: 'https://dev.digitalexamregistration.com/api', // Base URL for the backend
+  baseURL // Base URL for the backend
 });
 
 // Export for use in components

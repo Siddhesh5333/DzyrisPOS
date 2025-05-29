@@ -9,12 +9,21 @@ const CartProvider = ({ children }) => {
   // Helper to load cart and apply sale pricing if available
   const loadCart = (vId, pType) => {
 
-    const guestCart = localStorage.getItem('cart_null_sale');
-
     const key = `cart_${vId}_${pType}`;
-    const storedCart = localStorage.getItem(key);
+    const localCart = localStorage.getItem(key);
+    const guestCart = localStorage.getItem('cart_null_sale');
+    
+    let storedCart;
 
-    // console.log("my_log", guestCart, "hi", storedCart)
+
+    if (localCart !== '[]') {
+      storedCart = localCart;
+    } else if (guestCart !== '[]') {
+      storedCart = guestCart
+    } else {
+      storedCart = localCart;
+    }
+    
     const pricingDataRaw = localStorage.getItem(`salePricing_${vId}`);
     const pricingData = pricingDataRaw ? JSON.parse(pricingDataRaw) : null;
   

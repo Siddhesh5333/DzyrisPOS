@@ -4,6 +4,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 
+require('dotenv').config();
+
 // Import routes
 const userRoutes = require('./user');
 const authRoutes = require('./auth');
@@ -16,6 +18,7 @@ const inventoryRoutes = require('./InventoryRoutes');
 const productionRoutes = require('./ProductionRoutes');
 const customerPricing = require('./customerPricing');
 const vendorInventory = require('./vendorInventory');
+const payment = require('./payment');
 
 const app = express();
 const PORT = process.env.PORT || 4100;
@@ -60,6 +63,7 @@ app.use('/api', inventoryRoutes);
 app.use('/api', productionRoutes);
 app.use('/api', customerPricing);
 app.use('/api', vendorInventory)
+app.use('/api', payment)
 
 // Default route
 app.get('/', (req, res) => {

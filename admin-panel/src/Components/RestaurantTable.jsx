@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Table, Button, message, Popconfirm, Modal } from "antd";
 import axios from "./Services/Api"; // Correct API import
 import AddRestaurant from "./AddRestaurant"; // Import AddRestaurant component
+import { baseURL } from "./api";
 
 const RestaurantTable = () => {
   const [restaurants, setRestaurants] = useState([]);
@@ -81,7 +82,7 @@ const RestaurantTable = () => {
       dataIndex: "imgPath",
       key: "imgPath",
       render: (text, record) => {
-        const imageUrl = `https://dev.digitalexamregistration.com/api/${record.imgPath}`;
+        const imageUrl = `${baseURL}/${record.imgPath}`;
         return (
           <img
             src={imageUrl}
