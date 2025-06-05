@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const Vendor = require('../Models/Vendor'); // Ensure this points to your Vendor model
+const User = require('../Models/User'); // Ensure this points to your Vendor model
 
 const router = express.Router();
 
@@ -9,7 +10,7 @@ router.post('/addVendor', async (req, res) => {
   console.log("Received data:", req.body); // Log form data
 
   try {
-    const { 
+    const {
       email,
       mobile,
       phone,
@@ -18,7 +19,7 @@ router.post('/addVendor', async (req, res) => {
       vendorAddress,
       state,
       city,
-      gstIn, 
+      gstIn,
     } = req.body;
 
     // Validate that all required fields are provided
@@ -37,6 +38,7 @@ router.post('/addVendor', async (req, res) => {
       state,
       city,
       gstIn,
+      paymentModes: { cod: false, online: true }
     });
 
     // Save to database
@@ -52,35 +54,47 @@ router.post('/addVendor', async (req, res) => {
 
 // Edit Vendor route
 router.put('/editVendor/:vendorId', async (req, res) => {
-    console.log("Editing vendor with ID:", req.params.vendorId);
-  
-    try {
-      const { vendorId } = req.params;
-      const vendor = await Vendor.findOne({ vendorId: vendorId }); // Use vendorId for finding the vendor
-  
-      if (!vendor) {
-        return res.status(404).json({ error: "Vendor not found" });
-      }
-  
-      // Update vendor details if new values are provided
-      const { vendorName, vendorAddress, state, stateCode , gstIn , contactDetails} = req.body;
-  
-      vendor.vendorName = vendorName || vendor.vendorName;
-      vendor.vendorAddress = vendorAddress || vendor.vendorAddress;
-      vendor.state = state || vendor.state;
-      vendor.stateCode = stateCode || vendor.stateCode;
-      vendor.gstIn = gstIn || vendor.gstIn;
-      vendor.contactDetails = contactDetails || vendor.contactDetails
-  
-      // Save updated vendor
-      await vendor.save();
-      res.json({ message: "Vendor updated successfully", vendor });
-    } catch (error) {
-      console.error("Error updating vendor:", error);
-      res.status(500).json({ error: "Error updating vendor: " + error.message });
+  console.log("Editing vendor with ID:", req.params.vendorId);
+
+  try {
+    const { vendorId } = req.params;
+    const vendor = await Vendor.findOne({ vendorId: vendorId }); // Use vendorId for finding the vendor
+
+    if (!vendor) {
+      return res.status(404).json({ error: "Vendor not found" });
     }
-  });
-  
+
+    // Update vendor details if new values are provided
+    const {       
+      email,
+      mobile,
+      phone,
+      vendorName,
+      vendorAddress,
+      state,
+      city,
+      gstIn, paymentModes } = req.body;
+
+    vendor.email = email || vendor.email,
+    vendor.mobile = mobile || vendor.mobile,
+    vendor.phone = phone || vendor.phone,
+    vendor.vendorName = vendorName || vendor.vendorName;
+    vendor.vendorAddress = vendorAddress || vendor.vendorAddress;
+    vendor.state = state || vendor.state;
+    vendor.city = city || vendor.city;
+    vendor.gstIn = gstIn || vendor.gstIn;
+    vendor.paymentModes.cod = paymentModes.cod;
+    vendor.paymentModes.online = paymentModes.online;
+
+    // Save updated vendor
+    await vendor.save();
+    res.json({ message: "Vendor updated successfully", vendor });
+  } catch (error) {
+    console.error("Error updating vendor:", error);
+    res.status(500).json({ error: "Error updating vendor: " + error.message });
+  }
+});
+
 // Get All Vendors
 router.get('/getVendor', async (req, res) => {
   try {
@@ -94,13 +108,13 @@ router.get('/getVendor', async (req, res) => {
     res.status(500).json({ error: "Error fetching vendors: " + err.message });
   }
 });
-  
+
 // Get All Vendors
 router.get('/getVendor/:id', async (req, res) => {
   try {
     const vendorId = req?.params?.id
     const id = new mongoose.Types.ObjectId(vendorId)
-    const vendor = await Vendor.findOne({_id: id}); // Get all vendors from DB
+    const vendor = await Vendor.findOne({ _id: id }); // Get all vendors from DB
     if (vendor.length === 0) {
       return res.status(404).json({ message: "No vendors found" });
     }
@@ -110,19 +124,19 @@ router.get('/getVendor/:id', async (req, res) => {
     res.status(500).json({ error: "Error fetching vendors: " + err.message });
   }
 });
-  
+
 // Get All Vendors
 router.post('/checkGst', async (req, res) => {
   try {
     const reqGst = req.body.gstIn;
-    const vendor = await Vendor.findOne({gstIn: reqGst}); // Get all vendor from DB
+    const vendor = await Vendor.findOne({ gstIn: reqGst }); // Get all vendor from DB
     if (reqGst !== "" && vendor.gstIn === reqGst) {
       return res.json({ isGstUnique: false });
     }
-    res.json({isGstUnique: true}); // Send the vendor list in response
+    res.json({ isGstUnique: true }); // Send the vendor list in response
   } catch (err) {
     console.error("Error fetching vendors:", err);
-    res.json({ isGstUnique: true} );
+    res.json({ isGstUnique: true });
   }
 });
 

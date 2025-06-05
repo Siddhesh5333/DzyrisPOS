@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@cashfreepayments/cashfree-js": "^1.0.5",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@fortawesome/fontawesome-free": "^6.7.1",
@@ -23,6 +24,7 @@
     "react-dom": "^18.3.1",
     "react-icons": "^5.5.0",
     "react-modal": "^3.16.3",
+    "react-responsive-carousel": "^3.2.23",
     "react-router-dom": "^7.0.2",
     "react-scripts": "^5.0.1",
     "restaurant": "file:",

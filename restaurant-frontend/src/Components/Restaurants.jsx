@@ -90,9 +90,9 @@ let filteredRestaurants = allRestaurants.filter((restaurant) => {
     )
   ) : (
     <section className="restaurants my-8">
-      <div className="Reshead">
+      {/* <div className="Reshead">
         <h2 className="title">Brands</h2>
-      </div>
+      </div> */}
       <div className="restaurants-grid">
         {restaurants.map((restaurant, index) => (
           <div

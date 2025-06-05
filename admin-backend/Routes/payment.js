@@ -1,42 +1,75 @@
 const express = require('express')
-const crypt = require('crypto')
-const { Cashfree } = require('cashfree-pg')
+const crypto = require('crypto')
+const { Cashfree, CFEnvironment } = require('cashfree-pg')
 
 const router = express.Router();
 
-Cashfree.XC1ientId = process.env.CLIENT_ID
-Cashfree.XC1ientSecret = process.env.CLIENT_SECRET
-Cashfree.XEnvironment = Cashfree?.Environment?.SANDBOX;
+const cashfree = new Cashfree(
+    CFEnvironment.SANDBOX,
+    process.env.CLIENT_ID,
+    process.env.CLIENT_SECRET
+)
 
-function generateOrderId() {
+async function generateOrderId() {
+    const uniqueId = crypto.randomBytes(16).toString('hex');
 
+    const hash = crypto.createHash('sha256');
+    hash.update(uniqueId);
+
+    const orderId = hash.digest('hex');
+
+    return orderId.substr(0, 12);
 }
 
-router.get('/payment', async (req, res) => {
+const orderAmount = 1;
+
+async function createOrderAndReturnSessionId(orderId) {
+    const request = {
+        order_amount: orderAmount,
+        order_currency: "INR",
+        order_id: orderId,
+        customer_details: {
+            customer_id: "testCustomer",
+            customer_phone: "8446534876",
+            customer_email: "test@cashfree.com"
+        }
+    };
+
+    const response = await cashfree.PGCreateOrder(request);
+
+    return response.data;
+}
+
+router.post('/payment', async (req, res) => {
+    // return res.status(200).json({    clinet: process.env.CLIENT_ID,
+    // clientsecret: process.env.CLIENT_SECRET})
 
     try {
 
-        let request = {
-            "order_amount": 1.00,
-            "order_currency": "INR",
-            "order_id": await generateOrderId(),
-            "customer_details": {
-                "customer_id": "webcodder01",
-                "customer_phone": "9999999999",
-                "customer_name": "Alex",
-                "customer_email": "manishkamat214@gmail.com"
-            }
-        }
-
-        res.status(200).json({ message: "successful" })
+        const orderId = req?.body?.orderId;
+        const newOrder = await createOrderAndReturnSessionId(orderId);
+        return res.status(200).json(newOrder)
 
     } catch (error) {
         console.log(error)
+        return res.status(500).json(error)
     }
 })
 
 router.post('/verify', async (req, res) => {
-    return res.status(200).json({})
+    try {
+
+        let { orderId } = req.body;
+
+        const paymentStatus = await cashfree.PGOrderFetchPayments(orderId);
+
+        return res.status(200).json({...paymentStatus.data})
+
+        // return paymentStatus.data;
+
+    } catch (error) {
+        console.log(error?.response?.data.message);
+    }
 })
 
 module.exports = router;

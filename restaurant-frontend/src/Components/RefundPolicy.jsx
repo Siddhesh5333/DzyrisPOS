@@ -23,6 +23,7 @@ const RefundPolicy = () => {
       <section className="refund-section">
         <h2 className="refund-heading">2. Refund Process</h2>
         <ul className="refund-list">
+          <p>To initiate a refund request, the user must:</p>
           <li>
             Submit a written request to{" "}
             <strong>helpdesk@dzyris.in</strong> or call on{" "}
@@ -53,6 +54,7 @@ const RefundPolicy = () => {
       <section className="refund-section">
         <h2 className="refund-heading">5. Non-Refundable Transactions</h2>
         <ul className="refund-list">
+          <p>The following transactions are not eligible for refund:</p>
           <li>Payment for services already rendered.</li>
           <li>Payments for which refund requests are made after 7 days.</li>
         </ul>
@@ -68,11 +70,15 @@ const RefundPolicy = () => {
       <section className="refund-section">
         <h2 className="refund-heading">7. Contact Information</h2>
         <ul className="refund-contact-list">
+          <li>For all refund-related queries, please contact:</li>
           <li>
             Email: <strong>helpdesk@dzyris.in</strong>
           </li>
           <li>
             Phone: <strong>+91 9022707285</strong>
+          </li>
+          <li>
+            Grievance Officer: <strong>Santosh</strong>
           </li>
           <li>
             Working Hours: <strong>Mon–Sat, 10 AM – 6 PM</strong>

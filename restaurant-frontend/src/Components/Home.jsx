@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom'; // ✅ Updated here
 import Header from "./Header";
 import Restaurants from "./Restaurants";
 import Menu from "./Menu";
 import axios from "axios";
 import Footer from "./Footer";
-import {baseURL} from "./api"
+import { baseURL } from "./api";
 
 const Home = () => {
   const location = useLocation();
+  const navigate = useNavigate(); // ✅ Fixes the error
   const [priceType, setPriceType] = useState("sale");
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // ... rest of your code
+
 
   // One-time reload logic
   useEffect(() => {

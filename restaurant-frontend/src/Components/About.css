@@ -1,0 +1,112 @@
+.about-container {
+  min-height: 100vh;
+  background-color: #f3f4f6; /* gray-100 */
+  padding: 1rem;
+}
+
+.about-wrapper {
+  max-width: 72rem; /* max-w-6xl */
+  margin: 0 auto;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.carousel-container {
+  margin-bottom: 2.5rem;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.carousel-slide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.carousel-pair {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.carousel-pair img {
+  width: 100%;
+  max-width: 300px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+/* On mobile screens, only show one image per slide */
+@media (max-width: 768px) {
+  .carousel-pair {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .carousel-pair img {
+    max-width: 90%; /* Slight padding on mobile */
+  }
+}
+
+
+.about-card {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.about-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #1a1a1a;
+  margin-top: 20px;
+}
+
+.about-paragraph {
+  font-size: 16px;
+  color: #555;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.about-list {
+  list-style: none;
+  padding-left: 0;
+  font-size: 16px;
+  color: #444;
+}
+.about-list li {
+  margin-bottom: 10px;
+}
+
+.counters {
+  display: flex;
+  gap: 40px;
+  margin-top: 30px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.counter-box {
+  background: #f0f8ff;
+  padding: 20px 30px;
+  border-radius: 10px;
+  text-align: center;
+  min-width: 160px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.counter-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #0066cc;
+  margin: 0;
+}
+
+.counter-label {
+  font-size: 14px;
+  color: #333;
+}

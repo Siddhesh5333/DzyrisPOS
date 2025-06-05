@@ -2,13 +2,14 @@ const express = require("express");
 const crypto = require("crypto");
 const Order = require("../Models/Order");
 const VendorInventory = require('../Models/VendorInventory');
+const { generateNextOrderId } = require("../utils/generate-next-order-id");
 
 const router = express.Router();
 
 // Place an order
 router.post("/placeOrder", async (req, res) => {
   try {
-    const { cart, subtotal, taxes, total, date, priceType, customerName, customerContact, paymentMode } = req.body;
+    const { cart, subtotal, taxes, total, date, priceType, customerName, customerContact, paymentMode, orderNumber } = req.body;
 
     // Validate required fields
     if (!cart || !subtotal || !taxes || !total || !date || !priceType) {
@@ -24,35 +25,9 @@ router.post("/placeOrder", async (req, res) => {
     // Generate a unique order number
     // const orderNumber = crypto.randomBytes(6).toString("hex").toUpperCase();
 
-    const previousOrder = await Order.findOne().sort({ date: -1 });
-
-    const currentDate = new Date();
-
-    const year = currentDate.getFullYear().toString().slice(2, 4);
-    let month = (currentDate.getMonth() + 1).toString(); // Month is 0-indexed, so add 1
-    month = month.length === 1 ? `0${month}` : month;
-    let day = currentDate.getDate().toString();
-    day = day.length === 1 ? `0${day}` : day;
-
-    let newOrderNumber;
-
-    if (previousOrder && previousOrder.orderNumber) {
-      const previousYear = previousOrder.orderNumber.slice(4, 6);
-      const currentYear = currentDate.getFullYear().toString().slice(2, 4);
-
-      const lastSequence = Number(previousOrder.orderNumber.slice(6)); // Get the sequence number from the end
-      const incrementedSequence = (lastSequence + 1).toString().padStart(6, '0');
-      newOrderNumber = `PO${month}${year}${incrementedSequence}`;
-
-      if (previousYear != currentYear) {
-        newOrderNumber = `PO${month}${year}000001`;
-      }
-    } else {
-      newOrderNumber = `PO${month}${year}000001`; // First order of the day
-    }
     // Create the new order
     const newOrder = new Order({
-      orderNumber: newOrderNumber,
+      orderNumber,
       cart,
       subtotal,
       taxes,
@@ -90,6 +65,13 @@ router.get("/getAllOrders", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch orders", details: error.message });
   }
 });
+
+router.get('/getNextOrderId', async (req, res) => {
+
+  const newOrderNumber = await generateNextOrderId()
+
+  res.status(200).json({ newOrderNumber})
+})
 
 
 // Fetch orders for a specific vendor

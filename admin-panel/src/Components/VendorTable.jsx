@@ -57,7 +57,7 @@ const VendorTable = () => {
     { title: 'State', dataIndex: 'state', key: 'state' },
     { title: 'State Code', dataIndex: 'stateCode', key: 'stateCode' },
     { title: 'GSTIN/UIN', dataIndex: 'gstIn', key: 'gstIn' },
-    { title: 'Contact Details', dataIndex: 'contactDetails', key: 'contactDetails' },
+    { title: 'Contact Details', dataIndex: 'mobile', key: 'mobile' },
     {
       title: 'Action',
       key: 'action',

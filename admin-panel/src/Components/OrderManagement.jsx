@@ -246,7 +246,6 @@ const OrderManagement = () => {
                       <tr>
                         <th>Item</th>
                         <th>Quantity</th>
-                        <th>Available Quantity</th>
                         <th>Per</th>
                         <th>Price (₹)</th>
                         <th>Amount</th>
@@ -259,7 +258,6 @@ const OrderManagement = () => {
                           <tr key={index}>
                             <td>{item.image && <img src={item.image} alt={item.name} />} {item.name}</td>
                             <td>{item.quantity}</td>
-                            <td>{availableQty}</td>
                             <td>Kg</td>
                             <td>{item.price}</td>
                             <td>{(item.price * item.quantity).toFixed(2)}</td>

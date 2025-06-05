@@ -40,6 +40,12 @@
   background-color: white;
   border-radius: 50%;
   margin: 0 auto 16px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: bold;
+  color: rgb(0, 0, 0);
 }
 
 .vendor-id {

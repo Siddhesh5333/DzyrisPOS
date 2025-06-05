@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Form, Input, Select, Button, message } from "antd";
+import { Form, Input, Select, Button, message, Checkbox } from "antd";
 import axios from "axios";
 import{baseURL} from "./api"
 const { Option } = Select;
@@ -75,10 +75,11 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
   vendorAddress: vendorData.vendorAddress || "",
   state: vendorData.state || "",
   gstIn: vendorData.gstIn || "",
-  mobileNumber: vendorData.mobileNumber || "",
-  phoneNumber: vendorData.phoneNumber || "",
-  emailId: vendorData.emailId || "",
+  mobile: vendorData.mobile || "",
+  phone: vendorData.phone || "",
+  email: vendorData.email || "",
   city: vendorData.city || "", // <-- add this
+  paymentModes: vendorData.paymentModes || { cod: false, online: true },
 });
 
 
@@ -106,9 +107,10 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
   stateCode: stateCode,
   city: values.city, // <-- added this line
   gstIn: values.gstIn,
-  mobileNumber: values.mobileNumber,
-  phoneNumber: values.phoneNumber,
-  emailId: values.emailId,
+  mobile: values.mobile,
+  phone: values.phone,
+  email: values.email,
+  paymentModes: values.paymentModes,
 };
 
 
@@ -148,6 +150,10 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
         vendorId: vendorData?.vendorId || "", // Pre-fill vendor ID if in edit mode
         gstIn: vendorData?.gstIn || "", // Pre-fill GSTIN if available
         contactDetails: vendorData?.contactDetails || "", // Pre-fill contact details if available
+        paymentModes: vendorData?.paymentModes || {
+        cod: false,
+        online: true
+      }
       }}
     >
       {/* Vendor ID */}
@@ -170,7 +176,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
         <Input placeholder="Enter vendor's name" />
       </Form.Item>
       <Form.Item
-  name="mobileNumber"
+  name="mobile"
   label="Mobile Number"
   rules={[
     { required: true, message: "Please enter the mobile number" },
@@ -211,9 +217,9 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
       </Form.Item>
 
       {/* State Code Display (Disabled but visible) */}
-      <Form.Item name="stateCode" label="State Code">
+      {/* <Form.Item name="stateCode" label="State Code">
         <Input value={stateCode} disabled placeholder={stateCode} />
-      </Form.Item>
+      </Form.Item> */}
       {/* City */}
 <Form.Item
   name="city"
@@ -222,6 +228,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
 >
   <Input placeholder="Enter city" />
 </Form.Item>
+
 
 
       {/* GSTIN / UIN */}
@@ -251,7 +258,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
 
 {/* Phone Number */}
 <Form.Item
-  name="phoneNumber"
+  name="phone"
   label="Phone Number"
   rules={[
     {
@@ -265,7 +272,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
 
 {/* Email ID */}
 <Form.Item
-  name="emailId"
+  name="email"
   label="Email ID"
   rules={[
     { required: true, message: "Please enter an email address" },
@@ -273,6 +280,18 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
   ]}
 >
   <Input placeholder="Enter email address" />
+</Form.Item>
+<Form.Item
+  label="Payment Modes"
+  required
+>
+   <Form.Item name={['paymentModes', 'online']} valuePropName="checked" noStyle>
+    <Checkbox>Online Payment</Checkbox>
+  </Form.Item>
+  <Form.Item name={['paymentModes', 'cod']} valuePropName="checked" noStyle>
+    <Checkbox>Cash on Delivery</Checkbox>
+  </Form.Item>
+ 
 </Form.Item>
 
 

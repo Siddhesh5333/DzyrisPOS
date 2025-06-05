@@ -12,7 +12,7 @@
 
 /* Main Title */
 .refund-title {
-  font-size: 2.75rem;
+  font-size: 1.75rem;
   font-weight: 900;
   text-align: center;
   margin-bottom: 2.5rem;
@@ -29,12 +29,13 @@
 
 /* Section Heading */
 .refund-heading {
-  font-size: 1.75rem;
+  font-size: 1.25rem;
   font-weight: 700;
   margin-bottom: 1rem;
   border-left: 5px solid #6d3494;
   padding-left: 0.75rem;
   color: #911356;
+  text-align: left;
 }
 
 /* List style */
@@ -42,13 +43,13 @@
   list-style-type: disc;
   padding-left: 1.5rem;
   line-height: 1.7;
-  font-size: 1.1rem;
+  font-size: 1.0rem;
   color: #4b3a6b;
 }
 
 /* Paragraph text */
 .refund-text {
-  font-size: 1.1rem;
+  font-size: 1.0rem;
   line-height: 1.7;
   color: #4b3a6b;
   padding-left: 0.25rem;

@@ -19,9 +19,9 @@ const Footer = () => {
           <h4>Quick Links</h4>
           <ul>
             <li><a href="/home">Home</a></li>
-            <li><a href="#!">About</a></li>
-            <li><a href="#!">Services</a></li>
-            <li><a href="#!">Contact</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/refund-policy">Refund Policy</a></li>
+            <li><a href="terms-conditions">Terms & Conditions</a></li>
           </ul>
         </div>
 
