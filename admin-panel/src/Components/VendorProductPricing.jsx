@@ -14,23 +14,32 @@ const VendorProductPricing = () => {
   const [role, setRole] = useState(null); // Role state
 
   // Fetch vendors
-  useEffect(() => {
-    const fetchVendors = async () => {
-      try {
-        const response = await axios.get(`${baseURL}/getVendor`);
-        setVendors(response.data);
-  
-        const roleFromStorage = localStorage.getItem("role");
-        setRole(roleFromStorage);
-  
-        // Removed auto-selection of vendor
-      } catch (error) {
-        message.error("Error fetching vendors.");
-        console.error(error);
+ useEffect(() => {
+  const fetchVendors = async () => {
+    try {
+      const response = await axios.get(`${baseURL}/getVendor`);
+      setVendors(response.data);
+
+      const roleFromStorage = localStorage.getItem("role");
+      setRole(roleFromStorage);
+
+      if (roleFromStorage === "vendor") {
+        const vendorId = localStorage.getItem("vendorId");
+        if (vendorId) {
+          setSelectedVendor(vendorId);
+        } else {
+          message.error("Vendor ID not found in localStorage.");
+        }
       }
-    };
-    fetchVendors();
-  }, []);
+    } catch (error) {
+      message.error("Error fetching vendors.");
+      console.error(error);
+    }
+  };
+
+  fetchVendors();
+}, []);
+
   
 
   // Fetch restaurants based on selected vendor

@@ -33,6 +33,7 @@ const CartModal = ({ closeModal }) => {
   const [selectedCustomer, setSelectedCustomer] = useState(null); // For selected customer
 
   const [vendorDetails, setVendorDetails] = useState(null);
+  const [selectedDeliveryAddress, setSelectedDeliveryAddress] = useState(null);
 
   const calculateSubtotal = () => {
     return cart.reduce((total, item) => {
@@ -88,6 +89,7 @@ const CartModal = ({ closeModal }) => {
   const taxes = (subtotal - discountAmount) * taxPercentage;
   const total = subtotal - discountAmount + taxes;
 
+
   // Fetch customers when 'Existing User' is selected
   useEffect(() => {
     if (isExistingUser ) {
@@ -137,9 +139,12 @@ const CartModal = ({ closeModal }) => {
     return;
   }
 
-  const vendorId = localStorage.getItem('vendorId')
+
+    const vendorId = localStorage.getItem('vendorId')
   const data = await api.get(`/getVendor/${vendorId}`);
-  setVendorDetails(data.data);
+  setVendorDetails({...data.data, total});
+
+
 
   // Always show confirmation modal, regardless of priceType
   setShowConfirmModal(true);
@@ -258,7 +263,10 @@ const CartModal = ({ closeModal }) => {
   const handleApplyDiscount = () => {
     closeDiscountModal();
   };
-
+const handleAddressSelect = (address) => {
+    console.log("Selected address:", address); // You should see this log
+    // You can also set state here if needed
+  };
   const handleCustomerChange = (customerId) => {
     const selectedCustomerData = customers.find(customer => customer._id === customerId);
     console.log("Selected Customer Data:", selectedCustomerData);
@@ -297,8 +305,9 @@ const CartModal = ({ closeModal }) => {
     setSelectedCustomer(customerId);
   };
 
-  
-
+const handleAddressDelivery = (selectedAddress) => {
+  setSelectedDeliveryAddress(selectedAddress);
+};
 
 
   
@@ -484,7 +493,7 @@ const CartModal = ({ closeModal }) => {
 
           <p>Are you sure you want to place this order?</p>
           <div className="confirm-buttons">
-            <Payment handleConfirmOrder={handleConfirmOrder} />
+            <Payment handleConfirmOrder={handleConfirmOrder} vendorDetails={vendorDetails}/>
             {/* <button className="confirm-btn" onClick={handleConfirmOrder}>
               Yes, Place Order
             </button> */}
@@ -496,10 +505,14 @@ const CartModal = ({ closeModal }) => {
       ) : (
         <>
   <p>Are you sure you want to place this order?</p>
-<DeliveryAddress vendorId={localStorage.getItem("vendorId")} />
+<DeliveryAddress
+  vendorId={localStorage.getItem("vendorId")}
+  onAddressSelect={(address) => setSelectedDeliveryAddress(address)}
+/>
+
   <div className="confirm-buttons">
     {/* <Payment handleConfirmOrder={handleConfirmOrder} /> */}
-                { vendorDetails?.paymentModes?.online && <Payment handleConfirmOrder={handleConfirmOrder} />}
+                { vendorDetails?.paymentModes?.online && <Payment handleConfirmOrder={handleConfirmOrder} vendorDetails={vendorDetails} selectedDeliveryAddress={selectedDeliveryAddress}/>}
                 { vendorDetails?.paymentModes?.cod && <button className="confirm-btn" onClick={handleCOD}>
               Cash On Delivery
             </button>}

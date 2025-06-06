@@ -1,5 +1,5 @@
 .delivery-container {
-  max-height: 240px; /* Make it scrollable */
+  max-height: 300px; /* Make it scrollable */
   overflow-y: auto;
   padding: 1rem;
   border: 1px solid #ccc;
@@ -61,6 +61,11 @@
   color: #1890ff;
   text-decoration: underline;
   cursor: pointer;
+}
+.selected-label {
+  color: green;
+  font-weight: bold;
+  margin-top: 4px;
 }
 
 .deliver-button {

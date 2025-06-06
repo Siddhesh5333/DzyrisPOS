@@ -2,9 +2,7 @@ import { useState } from "react";
 import { load } from '@cashfreepayments/cashfree-js'
 import api from './api';
 
-export const Payment = ({ handleConfirmOrder }) => {
-
-
+export const Payment = ({ handleConfirmOrder, vendorDetails, selectedDeliveryAddress }) => {
 
     let cashfree;
 
@@ -25,7 +23,7 @@ export const Payment = ({ handleConfirmOrder }) => {
 
             const data = await api.get('/getNextOrderId');
 
-            let res = await api.post('/payment', { orderId: data.data.newOrderNumber })
+            let res = await api.post('/payment', { ...vendorDetails, orderId: data.data.newOrderNumber, deliveryAddress: "selectedDeliveryAddress" })
 
             if (res.data && res.data.payment_session_id) {
 
@@ -62,6 +60,12 @@ export const Payment = ({ handleConfirmOrder }) => {
 
     const handleClick = async (e) => {
         e.preventDefault();
+
+        // const addressSaved = await handleAddressDelivery();
+        // if (!addressSaved) {
+        //     alert("Please select a delivery address.");
+        //     return;
+        // }
 
         try {
 

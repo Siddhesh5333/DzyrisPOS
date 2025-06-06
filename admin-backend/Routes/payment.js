@@ -23,15 +23,17 @@ async function generateOrderId() {
 
 const orderAmount = 1;
 
-async function createOrderAndReturnSessionId(orderId) {
+async function createOrderAndReturnSessionId({orderId, vendorId, vendorName, mobile, email, deliveryAddress, total}) {
     const request = {
-        order_amount: orderAmount,
+        order_amount: total,
         order_currency: "INR",
         order_id: orderId,
         customer_details: {
-            customer_id: "testCustomer",
-            customer_phone: "8446534876",
-            customer_email: "test@cashfree.com"
+            customer_id: vendorId,
+            customer_name: vendorName,
+            customer_phone: mobile,
+            customer_email: email,
+            // customer_address: deliveryAddress
         }
     };
 
@@ -45,9 +47,10 @@ router.post('/payment', async (req, res) => {
     // clientsecret: process.env.CLIENT_SECRET})
 
     try {
+        console.log(req.body)
 
-        const orderId = req?.body?.orderId;
-        const newOrder = await createOrderAndReturnSessionId(orderId);
+        const {orderId, vendorId, vendorName, mobile, email, deliveryAddress, total} = req?.body;
+        const newOrder = await createOrderAndReturnSessionId({orderId, vendorId, vendorName, mobile, email, deliveryAddress, total });
         return res.status(200).json(newOrder)
 
     } catch (error) {

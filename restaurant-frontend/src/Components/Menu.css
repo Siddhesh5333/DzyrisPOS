@@ -96,7 +96,7 @@
     cursor: pointer;
     border-radius: 6px;
     color: #fff;
-    font-family: 'Lobster', cursive; /* Apply foodie font */
+    font-family: 'Lobster', sans-serif; /* Apply foodie font */
     font-size: 0.8rem;
     transition: background-color 0.3s ease, transform 0.2s ease;
   }
