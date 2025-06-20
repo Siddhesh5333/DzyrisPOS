@@ -1,0 +1,312 @@
+#heroCarousel {
+  position: relative;
+}
+
+.btn-primary {
+    background-color: #ff3668 !important;
+    border-color: #ff3668 !important;
+}
+
+/* Change the button color on hover to a slightly darker shade */
+.btn-primary:hover {
+    background-color: #e02f5c !important; /* This is a darker red */
+    border-color: #e02f5c !important; /* Match the border color */
+}
+
+/* Existing styles for text and other elements */
+.text-primary {
+    color: #ff3668 !important;
+}
+
+.navbar-nav .nav-link.active {
+    color: #ff3668 !important;
+}
+
+.nav-pills .nav-item .active {
+    color: #ff3668 !important;
+    border-color: #ff3668 !important;
+}
+
+.spin-animation {
+  animation: spin 40s linear infinite;
+}
+/* Image Modal Overlay */
+.image-modal-overlay {
+    position: fixed; /* Stays in place relative to the viewport */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); /* Dark semi-transparent background */
+    display: flex;
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+    z-index: 1000; /* Ensure it's on top of everything else */
+    backdrop-filter: blur(5px); /* Optional: Adds a blur effect to the background */
+}
+
+/* Image Modal Content */
+.image-modal-content {
+    background-color: #fff; /* White background for the modal box */
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); /* Soft shadow for depth */
+    position: relative; /* Needed for positioning the close button */
+    max-width: 90vw; /* Maximum width relative to viewport width */
+    max-height: 90vh; /* Maximum height relative to viewport height */
+    overflow: hidden; /* Hide anything that overflows the rounded corners */
+    display: flex; /* Use flexbox for centering image and caption */
+    flex-direction: column; /* Stack image and caption vertically */
+    align-items: center; /* Center content horizontally within the modal */
+    justify-content: center; /* Center content vertically within the modal */
+    animation: fadeIn 0.3s ease-out; /* Simple fade-in animation */
+}
+
+/* Enlarged Image within Modal */
+.enlarged-image {
+    max-width: 100%; /* Ensure image fits within modal content */
+    max-height: 75vh; /* Adjust based on desired spacing for caption */
+    display: block; /* Remove extra space below image */
+    object-fit: contain; /* Ensures the entire image is visible, preserving aspect ratio */
+    border-radius: 4px; /* Slightly rounded corners for the image itself */
+}
+
+/* Close Button for Modal */
+.image-modal-close-button {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 2.5em; /* Larger 'x' */
+    color: #333; /* Darker color for visibility */
+    cursor: pointer;
+    transition: color 0.2s ease-in-out;
+    padding: 0; /* Remove default padding */
+    line-height: 1; /* Adjust line height for better positioning */
+}
+
+.image-modal-close-button:hover {
+    color: #ff0000; /* Red on hover */
+}
+
+/* Image Caption */
+.image-modal-caption {
+    margin-top: 15px;
+    font-size: 1.1em;
+    color: #555;
+    font-weight: bold;
+    text-align: center;
+    word-break: break-word; /* Break long names if necessary */
+    padding: 0 10px; /* Add some padding to the sides */
+}
+
+/* Animation for the modal */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+
+.carousel-indicators {
+  position: absolute;
+  bottom: 20px;
+  left: 36%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+}
+
+.carousel-indicators button {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #000000 !important;
+  opacity: 0.5;
+  margin: 0 5px;
+  border: none;
+}
+
+.carousel-indicators .active {
+  opacity: 1;
+  background-color: #ff3668 !important;
+}
+/* Styling for the service-item to make it look like a card */
+.service-item {
+    background-color: #fff; /* White background for the card */
+    border: 1px solid #e0e0e0; /* Light grey border */
+    border-radius: 8px; /* Slightly more rounded corners */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; /* Smooth transition for hover */
+    height: 100%; /* Ensure all cards in a row have equal height */
+    display: flex; /* Use flexbox to align content */
+    flex-direction: column; /* Stack content vertically */
+    justify-content: space-between; /* Push p-4 content to top and align bottom if needed */
+}
+
+/* Add a hover effect for interactivity */
+.service-item:hover {
+    transform: translateY(-5px); /* Lift the card slightly on hover */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Enhance shadow on hover */
+}
+
+/* Adjust padding within the card if necessary */
+.service-item .p-4 {
+    padding: 1.5rem !important; /* Increase padding inside the card for more breathing room */
+}
+
+/* Ensure the icons retain their primary color */
+.service-item i {
+    color: #ff3668 !important; /* Your brand color for icons */
+}
+
+/* Adjust paragraph margins within the card if needed */
+.service-item p {
+    margin-bottom: 0; /* Remove default bottom margin from paragraphs if desired */
+}
+.nav-pills .nav-link,
+.nav-pills .nav-link.active,
+.nav-pills .nav-link::after {
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  background-color: transparent !important;
+}
+/* General Carousel Styles */
+.carousel-item {
+    position: relative; /* Needed for absolute positioning of logos and background images */
+    overflow: hidden; /* To contain background images if needed */
+}
+
+/* Background image container */
+.slide-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; /* Place background behind other content */
+}
+
+.slide-bg-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Cover the entire container, may crop */
+    /* object-fit: contain; /* Fit within the container, may have empty space */ }
+
+/* Logo positioning for all slides */
+.carousel-logo {
+    position: absolute;
+    z-index: 1;
+}
+
+/* Specific logo styles for Slide 1 */
+.slide1-logo {
+    top: 8px;
+    left: 10px;
+    width: 8%;
+    height: 13%;
+    margin-top: 1%;
+    margin-right: 4%;
+    margin-left: 40%;
+}
+
+/* Specific logo styles for Slide 2 and 3 */
+.slide2-logo,
+.slide3-logo {
+    top: 0;
+    left: 0;
+    width: 18%;
+    height: 35%;
+    margin-top: -4%;
+    /* The original !important was removed as specific styles should override general ones */
+}
+
+/* No longer setting background-image directly on these classes */
+
+/* Adjustments for the first slide's content margin */
+.hero-row-margin {
+    margin-top: -20%;
+}
+
+/* Ensure background is transparent for slides 2 and 3 content area */
+.hero-header-transparent {
+    background: none !important;
+}
+
+/* Text color for seekh slide */
+.seekh-slide-text {
+    color: #000000; /* Example: white text for better contrast on a dark background */
+}
+
+/* Text color for zinger slide */
+.zinger-slide-text {
+    color: #fff; /* Example: white text for better contrast on a dark background */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .slide1-logo {
+        width: 15%;
+        height: 20%;
+        margin-left: 20%;
+    }
+
+    .slide2-logo,
+    .slide3-logo {
+        width: 25%;
+        height: 40%;
+        margin-top: -2%;
+    }
+
+    .hero-row-margin {
+        margin-top: 0; /* Remove negative margin on smaller screens */
+    }
+
+    .display-5 {
+        font-size: 2.5rem; /* Adjust font size for smaller screens */
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem !important; /* Adjust button padding */
+    }
+}
+
+@media (max-width: 576px) {
+    .slide1-logo {
+        width: 20%;
+        height: 25%;
+        margin-left: 10%;
+    }
+
+    .slide2-logo,
+    .slide3-logo {
+        width: 30%;
+        height: 45%;
+        margin-top: -1%;
+    }
+
+    .display-5 {
+        font-size: 2rem;
+    }
+
+    .carousel-inner .img-fluid {
+        max-width: 80%; /* Adjust image size on very small screens */
+    }
+}

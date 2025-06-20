@@ -24,6 +24,8 @@ import ReportPage from '../ReportPage';
 import Production from '../Production';
 import Customer from '../CustomerPricing';
 import VendorInventory from '../VendorInventory';
+import Attendance from '../WorkerAttendance';
+import Home from '../AllHome';
 import logo from './img/Logo.png';
 
 const { Header, Content, Sider } = Layout;
@@ -137,6 +139,20 @@ const Dashboard = () => {
         </>
       );
     }
+     if (selectedMenu === '14') {
+      return (
+        <>
+          <Home />
+        </>
+      );
+    }
+    if (selectedMenu === '15') {
+      return (
+        <>
+          <Attendance />
+        </>
+      );
+    }
     if (selectedMenu === '9') return <VendorInventory />;
   };
 
@@ -196,6 +212,8 @@ const Dashboard = () => {
           {userRole === 'vendor' && <Menu.Item key="9">Vendor Inventory</Menu.Item>}
           {userRole === 'admin' && <Menu.Item key="11">Inventory Management</Menu.Item>}
           {userRole === 'admin' && <Menu.Item key="13">Todays Production</Menu.Item>}
+          {userRole === 'admin' && <Menu.Item key="14">Payment Report</Menu.Item>}
+          {userRole === 'admin' && <Menu.Item key="15">Attendance Report</Menu.Item>}
         </Menu>
 
         {/* Toggle Button - Always Visible on Mobile */}

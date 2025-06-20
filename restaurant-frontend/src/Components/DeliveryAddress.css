@@ -121,3 +121,27 @@
   display: flex;
   gap: 1rem;
 }
+
+.deliver-checkbox-button {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 2px solid #1890ff;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #1890ff;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-block;
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+.deliver-checkbox-button.selected {
+  background-color: #e6f7ff;
+  border-color: #52c41a;
+  color: #52c41a;
+}
+
+.deliver-checkbox-button:hover {
+  background-color: #f0faff;
+}

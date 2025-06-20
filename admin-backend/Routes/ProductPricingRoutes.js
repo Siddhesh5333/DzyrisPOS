@@ -113,5 +113,4 @@ router.get('/getProductPricing', async (req, res) => {
     return res.status(500).json({ message: 'Error fetching product pricing' });
   }
 });
-
 module.exports = router;

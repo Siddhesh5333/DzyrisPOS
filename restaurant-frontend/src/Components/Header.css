@@ -138,6 +138,10 @@
   z-index: -1;
   border-radius: 6px;
 }
+.py-4 {
+    padding-top: 0rem !important;
+    padding-bottom: 0rem !important;
+}
 
 @keyframes rotate {
   0% {

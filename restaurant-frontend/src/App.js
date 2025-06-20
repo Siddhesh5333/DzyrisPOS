@@ -13,6 +13,7 @@ import Footer from "./Components/Footer";
 import RefundPolicy from "./Components/RefundPolicy";
 import TermsAndConditions from "./Components/TermsConditions";
 import About from "./Components/About";
+import Dzyris from "./Components/Dzyris";
 // GuestHandler component
 const GuestHandler = ({ children }) => {
   const location = useLocation();
@@ -37,7 +38,8 @@ const App = () => {
   return (
     <GuestHandler>
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<Dzyris />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/home" element={<Home />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/temp" element={<Temp />} />

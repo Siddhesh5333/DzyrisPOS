@@ -7,6 +7,7 @@ const DeliveryAddress = ({ vendorId, onAddressSelect }) => {
   const [addresses, setAddresses] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [editingIndex, setEditingIndex] = useState(null);
+  const [isDeliveryConfirmed, setIsDeliveryConfirmed] = useState(false);
   const [editedAddress, setEditedAddress] = useState({
   pincode: "",
   flat: "",
@@ -122,7 +123,7 @@ const DeliveryAddress = ({ vendorId, onAddressSelect }) => {
 const handleAddressDelivery = async () => {
   if (onAddressSelect && selectedIndex !== null) {
     const selected = addresses[selectedIndex];
-    onAddressSelect(selected);
+    onAddressSelect(selected.address);
 
     try {
       await axios.post(`${baseURL}/saveVendorDeliveryAddresses`, {
@@ -259,12 +260,24 @@ const handleAddressDelivery = async () => {
         </div>
       )}
 
-     <button
-  className="deliver-button"
-  onClick={handleAddressDelivery}
+<label
+  className={`deliver-checkbox-button ${isDeliveryConfirmed ? 'selected' : ''}`}
+  onClick={async () => {
+    const success = await handleAddressDelivery();
+    if (success) {
+      setIsDeliveryConfirmed(!isDeliveryConfirmed);
+    }
+  }}
 >
-  Deliver to this address
-</button>
+  <input
+    type="checkbox"
+    checked={isDeliveryConfirmed}
+    readOnly
+    style={{ display: 'none' }}
+  />
+  {isDeliveryConfirmed ? "✅ Delivering to this address" : "☐ Deliver to this address"}
+</label>
+
 
 
 
