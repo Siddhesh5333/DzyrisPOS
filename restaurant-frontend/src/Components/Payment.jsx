@@ -1,37 +1,34 @@
 import { useState } from "react";
-import { load } from '@cashfreepayments/cashfree-js';
-import api from './api';
+import { load } from "@cashfreepayments/cashfree-js";
+import api from "./api";
 
-export const Payment = ({ handleConfirmOrder, vendorDetails, selectedDeliveryAddress, priceType }) => {
+export const Payment = ({ handleConfirmOrder, vendorDetails, selectedDeliveryAddress}) => {
   let cashfree;
 
   let insitialzeSDK = async function () {
-    cashfree = await load({
-      mode: "sandbox",
-    });
+    cashfree = await load({ mode: "sandbox" });
   };
-
   insitialzeSDK();
 
   const [orderId, setOrderId] = useState("");
 
   const getSessionId = async () => {
     try {
-      const data = await api.get('/getNextOrderId');
+      const data = await api.get("/getNextOrderId");
 
       if (!selectedDeliveryAddress) {
         alert("Please select a delivery address");
         return;
       }
 
-      let res = await api.post('/payment', {
+      let res = await api.post("/payment", {
         ...vendorDetails,
         orderId: data.data.newOrderNumber,
         deliveryAddress: selectedDeliveryAddress,
       });
 
       if (res.data && res.data.payment_session_id) {
-        localStorage.setItem('orderId', res.data.order_id);
+        localStorage.setItem("orderId", res.data.order_id);
         return res.data.payment_session_id;
       }
     } catch (error) {
@@ -42,10 +39,7 @@ export const Payment = ({ handleConfirmOrder, vendorDetails, selectedDeliveryAdd
   const verifyPayment = async () => {
     try {
       const orderId = localStorage.getItem("orderId");
-
-      let res = await api.post("/verify", {
-        orderId,
-      });
+      let res = await api.post("/verify", { orderId });
 
       if (res && res.data) {
         handleConfirmOrder();
@@ -74,17 +68,13 @@ export const Payment = ({ handleConfirmOrder, vendorDetails, selectedDeliveryAdd
     }
   };
 
-  if (priceType === "sale") return null;
+
 
   return (
-  <>
-    {priceType !== "sale" && (
-      <div>
-        <button className="confirm-btn" style={{ marginLeft: "20px" }} onClick={handleClick}>
-          Pay Now
-        </button>
-      </div>
-    )}
-  </>
-);
+    <div>
+      <button className="confirm-btn" style={{ marginLeft: "20px" }} onClick={handleClick}>
+        Pay Now
+      </button>
+    </div>
+  );
 };

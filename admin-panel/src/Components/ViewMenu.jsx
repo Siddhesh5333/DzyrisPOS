@@ -1,22 +1,38 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
-  Card, Table, message, Modal, Form, Input, InputNumber,
-  Button, Upload, Popconfirm
-} from 'antd';
-import { UploadOutlined } from '@ant-design/icons';
-import { Switch } from 'antd';
-import axios from './Services/Api';
-import {baseURL} from './api';
+  Card,
+  Table,
+  message,
+  Modal,
+  Form,
+  Input,
+  InputNumber,
+  Button,
+  Upload,
+  Popconfirm,
+  Switch,
+} from "antd";
+import { UploadOutlined } from "@ant-design/icons";
+import axios from "./Services/Api";           // adjust if your path differs
+import { baseURL } from "./api";
+import ProfilePricingModal from "./ProfilePricing"; // ⬅️ new import
 
 const ViewMenu = () => {
+  /* ────────────────────────────────────────── state */
   const [restaurants, setRestaurants] = useState([]);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
   const [editingItem, setEditingItem] = useState(null);
-  const [form] = Form.useForm();
   const [fileList, setFileList] = useState([]);
   const [addOns, setAddOns] = useState([]);
 
+  /* ↳ profile‑pricing */
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+
+  /* ────────────────────────────────────────── form */
+  const [form] = Form.useForm();
+
+  /* ────────────────────────────────────────── lifecycle */
   useEffect(() => {
     fetchRestaurants();
   }, []);
@@ -26,35 +42,39 @@ const ViewMenu = () => {
       const vendorId = localStorage.getItem("vendorId");
       const role = localStorage.getItem("role");
 
-      let { data: vendorRestaurants } = await axios.get(`/getRestaurant?vendorId=${vendorId}`);
-      let allRestaurants = [];
-      if (role === "admin") {
-        const response = await axios.get(`/getRestaurant`);
-        allRestaurants = response.data.filter((restaurant) => restaurant.default === "true");
-      }
-
-      const mergedRestaurants = [...vendorRestaurants, ...allRestaurants].filter(
-        (restaurant, index, self) =>
-          index === self.findIndex((r) => r._id === restaurant._id)
+      let { data: vendorRestaurants } = await axios.get(
+        `/getRestaurant?vendorId=${vendorId}`
       );
 
-      setRestaurants(mergedRestaurants);
-    } catch (error) {
-      console.error("Error fetching restaurants:", error);
+      let adminRestaurants = [];
+      if (role === "admin") {
+        const { data } = await axios.get(`/getRestaurant`);
+        adminRestaurants = data.filter((r) => r.default === "true");
+      }
+
+      const merged = [...vendorRestaurants, ...adminRestaurants].filter(
+        (r, idx, self) => idx === self.findIndex((x) => x._id === r._id)
+      );
+      setRestaurants(merged);
+    } catch (err) {
+      console.error(err);
       message.error("Failed to fetch restaurants.");
     }
   };
 
   const fetchMenuItems = async (restaurantId) => {
     try {
-      const { data } = await axios.get(`/getMenuItems?restaurantId=${restaurantId}`);
+      const { data } = await axios.get(
+        `/getMenuItems?restaurantId=${restaurantId}`
+      );
       setMenuItems(data);
-    } catch (error) {
-      console.error('Error fetching menu items:', error);
-      message.error('Failed to fetch menu items.');
+    } catch (err) {
+      console.error(err);
+      message.error("Failed to fetch menu items.");
     }
   };
 
+  /* ────────────────────────────────────────── edit flow */
   const handleEdit = (item) => {
     setEditingItem(item);
     form.setFieldsValue({
@@ -64,216 +84,234 @@ const ViewMenu = () => {
       active: item.active,
     });
     setAddOns(item.addOns || []);
-    setFileList(item.imgPath ? [{
-      uid: '-1',
-      name: 'image.png',
-      status: 'done',
-      url: `${baseURL}/${item.imgPath}`
-    }] : []);
+    setFileList(
+      item.imgPath
+        ? [
+            {
+              uid: "-1",
+              name: "image.png",
+              status: "done",
+              url: `${baseURL}/${item.imgPath}`,
+            },
+          ]
+        : []
+    );
   };
 
   const handleSubmitEdit = async (values) => {
-    const formData = new FormData();
-    formData.append('name', values.name);
-    formData.append('price', values.price);
-    formData.append('description', values.description);
-    formData.append('active', values.active);
-    formData.append('addOns', JSON.stringify(addOns));
-
-    if (fileList.length > 0 && fileList[0].originFileObj) {
-      formData.append('img', fileList[0].originFileObj);
-    }
+    const fd = new FormData();
+    fd.append("name", values.name);
+    fd.append("price", values.price);
+    fd.append("description", values.description);
+    fd.append("active", values.active);
+    fd.append("addOns", JSON.stringify(addOns));
+    if (fileList[0]?.originFileObj) fd.append("img", fileList[0].originFileObj);
 
     try {
-      const response = await axios.put(`/updateMenuItem/${editingItem._id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const { data } = await axios.put(
+        `/updateMenuItem/${editingItem._id}`,
+        fd,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
 
-      message.success('Menu item updated successfully');
-      const updatedImgPath = response.data.imgPath || editingItem.imgPath;
-
-      setMenuItems(menuItems.map(item =>
-        item._id === editingItem._id
-          ? { ...item, ...values, addOns, imgPath: updatedImgPath }
-          : item
-      ));
-
+      message.success("Menu item updated");
+      const imgPath = data.imgPath || editingItem.imgPath;
+      setMenuItems((prev) =>
+        prev.map((i) =>
+          i._id === editingItem._id ? { ...i, ...values, addOns, imgPath } : i
+        )
+      );
       setEditingItem(null);
       form.resetFields();
       setFileList([]);
       setAddOns([]);
-    } catch (error) {
-      console.error('Error updating menu item:', error);
-      message.error('Failed to update menu item.');
+    } catch (err) {
+      console.error(err);
+      message.error("Update failed");
     }
   };
 
   const handleDeleteMenuItem = async (id) => {
     try {
       await axios.delete(`/deleteMenuItem/${id}`);
-      message.success('Menu item deleted successfully');
-      setMenuItems(menuItems.filter(item => item._id !== id));
-    } catch (error) {
-      console.error('Error deleting menu item:', error);
-      message.error('Failed to delete menu item.');
+      message.success("Menu item deleted");
+      setMenuItems((p) => p.filter((i) => i._id !== id));
+    } catch (err) {
+      console.error(err);
+      message.error("Delete failed");
     }
   };
 
+  /* ────────────────────────────────────────── render */
   return (
     <>
       <h2>View Menu</h2>
+
+      {/* ─────  CHOOSE A RESTAURANT  ───── */}
       {!selectedRestaurant ? (
-        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-          {restaurants.map((restaurant) => (
+        <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+          {restaurants.map((r) => (
             <Card
-              key={restaurant._id}
-              title={restaurant.name}
+              key={r._id}
+              title={r.name}
               bordered
-              style={{ width: 300 }}
+              style={{ width: 300, cursor: "pointer" }}
               onClick={() => {
-                setSelectedRestaurant(restaurant);
-                fetchMenuItems(restaurant._id);
+                setSelectedRestaurant(r);
+                fetchMenuItems(r._id);
               }}
             >
               <img
-                src={`${baseURL}/${restaurant.imgPath}`}
-                alt={restaurant.name}
-                style={{ width: '30%', height: '75px', objectFit: 'cover' }}
+                src={`${baseURL}/${r.imgPath}`}
+                alt={r.name}
+                style={{ width: "30%", height: 75, objectFit: "cover" }}
               />
               <p>Click to view menu</p>
             </Card>
           ))}
         </div>
       ) : (
+        /* ─────  MENU LIST  ───── */
         <>
-          <h3>{selectedRestaurant.name} - Menu</h3>
+          <h3>{selectedRestaurant.name} ‑ Menu</h3>
+
           <img
             src={`${baseURL}/${selectedRestaurant.imgPath}`}
             alt={selectedRestaurant.name}
-            style={{ width: '14%', height: '155px', objectFit: 'cover' }}
+            style={{ width: "14%", height: 155, objectFit: "cover" }}
           />
-          {menuItems.length > 0 ? (
+
+          <Button
+            type="primary"
+            style={{ marginLeft: 16 }}
+            onClick={() => setProfileModalOpen(true)}  // open modal
+          >
+            Profile Pricing
+          </Button>
+
+          {menuItems.length ? (
             <Table
-              dataSource={menuItems.map((item, index) => ({
-                ...item,
-                key: index,
-              }))}
+              dataSource={menuItems.map((m, i) => ({ ...m, key: i }))}
+              pagination={false}
               columns={[
                 {
-                  title: 'Image',
-                  dataIndex: 'imgPath',
-                  key: 'imgPath',
-                  render: (imgPath) => (
+                  title: "Image",
+                  dataIndex: "imgPath",
+                  render: (p) => (
                     <img
-                      src={`${baseURL}/${imgPath}`}
-                      alt="Menu Item"
-                      style={{ width: '50px', height: '50px', objectFit: 'cover' }}
+                      src={`${baseURL}/${p}`}
+                      alt="item"
+                      style={{ width: 50, height: 50, objectFit: "cover" }}
                     />
                   ),
                 },
-                { title: 'Item', dataIndex: 'name', key: 'name' },
-                { title: 'Price', dataIndex: 'price', key: 'price' },
-                { title: 'Description', dataIndex: 'description', key: 'description' },
+                { title: "Item", dataIndex: "name" },
+                { title: "Price", dataIndex: "price" },
+                { title: "Description", dataIndex: "description" },
                 {
-                  title: 'Status',
-                  dataIndex: 'active',
-                  key: 'active',
-                  render: (active) => (
-                    <span style={{ color: active ? 'green' : 'red' }}>
-                      {active ? 'Active' : 'Inactive'}
+                  title: "Status",
+                  dataIndex: "active",
+                  render: (a) => (
+                    <span style={{ color: a ? "green" : "red" }}>
+                      {a ? "Active" : "Inactive"}
                     </span>
                   ),
                 },
                 {
-                  title: 'Action',
-                  key: 'action',
-                  render: (_, record) => (
-                    <div style={{ display: 'inline-flex', gap: '10px' }}>
-                      <Button onClick={() => handleEdit(record)}>Edit</Button>
+                  title: "Action",
+                  render: (_, rec) => (
+                    <div style={{ display: "inline-flex", gap: 10 }}>
+                      <Button onClick={() => handleEdit(rec)}>Edit</Button>
                       <Popconfirm
-                        title="Are you sure you want to delete this item?"
-                        onConfirm={() => handleDeleteMenuItem(record._id)}
-                        okText="Yes"
-                        cancelText="No"
+                        title="Delete this item?"
+                        onConfirm={() => handleDeleteMenuItem(rec._id)}
                       >
                         {/* <Button danger>Delete</Button> */}
                       </Popconfirm>
+                      
                     </div>
                   ),
                 },
               ]}
-              pagination={false}
             />
           ) : (
-            <p>No menu available for this restaurant.</p>
+            <p>No menu available.</p>
           )}
-          <Button style={{ marginTop: '20px' }} onClick={() => setSelectedRestaurant(null)}>
+
+          <Button
+            style={{ marginTop: 20 }}
+            onClick={() => setSelectedRestaurant(null)}
+          >
             Back to Home
           </Button>
         </>
       )}
 
-      {/* Edit Modal */}
+      {/* ────────────────────────────────────────── EDIT ITEM MODAL */}
       <Modal
         title="Edit Menu Item"
         open={!!editingItem}
+        okText="Update"
         onCancel={() => {
           setEditingItem(null);
           form.resetFields();
           setFileList([]);
           setAddOns([]);
         }}
-        onOk={() => {
-          form.validateFields().then(values => {
-            handleSubmitEdit(values);
-          });
-        }}
-        okText="Update"
+        onOk={() => form.validateFields().then(handleSubmitEdit)}
       >
-        <Form form={form} layout="vertical">
+        <Form layout="vertical" form={form}>
           <Form.Item
             name="name"
             label="Item Name"
-            rules={[{ required: true, message: 'Please enter item name' }]}
+            rules={[{ required: true, message: "Enter name" }]}
           >
             <Input />
           </Form.Item>
-
           <Form.Item
             name="price"
             label="Price"
-            rules={[{ required: true, message: 'Please enter price' }]}
+            rules={[{ required: true, message: "Enter price" }]}
           >
-            <InputNumber style={{ width: '100%' }} min={0} />
+            <InputNumber style={{ width: "100%" }} min={0} />
           </Form.Item>
-
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={3} />
           </Form.Item>
-
           <Form.Item name="active" label="Status" valuePropName="checked">
             <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
           </Form.Item>
 
-          <Form.Item label="Add-ons">
-            {addOns.map((addon, index) => (
-              <div key={index} style={{ marginBottom: 8, display: 'flex', gap: 8 }}>
+          <Form.Item label="Add‑ons">
+            {addOns.map((a, idx) => (
+              <div
+                key={idx}
+                style={{ marginBottom: 8, display: "flex", gap: 8 }}
+              >
                 <Input
-                  value={addon}
-                  onChange={(e) => {
-                    const newAddOns = [...addOns];
-                    newAddOns[index] = e.target.value;
-                    setAddOns(newAddOns);
-                  }}
+                  value={a}
+                  onChange={(e) =>
+                    setAddOns((p) => {
+                      const n = [...p];
+                      n[idx] = e.target.value;
+                      return n;
+                    })
+                  }
                   style={{ flex: 1 }}
                 />
-                <Button danger onClick={() => {
-                  const newAddOns = addOns.filter((_, i) => i !== index);
-                  setAddOns(newAddOns);
-                }}>Remove</Button>
+                <Button
+                  danger
+                  onClick={() =>
+                    setAddOns((p) => p.filter((_, i) => i !== idx))
+                  }
+                >
+                  Remove
+                </Button>
               </div>
             ))}
-            <Button type="dashed" onClick={() => setAddOns([...addOns, ''])}>Add Add-on</Button>
+            <Button type="dashed" onClick={() => setAddOns((p) => [...p, ""])}>
+              Add Add‑on
+            </Button>
           </Form.Item>
 
           <Form.Item label="Image">
@@ -284,11 +322,21 @@ const ViewMenu = () => {
               onChange={({ fileList }) => setFileList(fileList)}
               maxCount={1}
             >
-              <Button icon={<UploadOutlined />}>Upload Image</Button>
+              <Button icon={<UploadOutlined />}>Upload</Button>
             </Upload>
           </Form.Item>
         </Form>
       </Modal>
+
+      {/* ────────────────────────────────────────── PROFILE PRICING MODAL */}
+      {selectedRestaurant && (
+        <ProfilePricingModal
+          open={profileModalOpen}
+          onClose={() => setProfileModalOpen(false)}
+          restaurantId={selectedRestaurant._id}
+          menuItems={menuItems}
+        />
+      )}
     </>
   );
 };

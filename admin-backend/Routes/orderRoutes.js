@@ -11,11 +11,6 @@ router.post("/placeOrder", async (req, res) => {
   try {
     const { cart, subtotal, taxes, total, date, priceType, customerName, customerContact, paymentMode, orderNumber } = req.body;
 
-    // Validate required fields
-    if (!cart || !subtotal || !taxes || !total || !date || !priceType) {
-      return res.status(400).json({ error: "Missing required fields." });
-    }
-
     for (const item of cart) {
       if (!item.vendorId || !item.imgPath) {
         return res.status(400).json({ error: "Cart items must include vendorId and imgPath." });
@@ -172,38 +167,66 @@ router.get("/searchOrders", async (req, res) => {
 
 // Edit an existing order by order number
 router.put("/updateOrder/:orderNumber", async (req, res) => {
-  const { orderNumber } = req.params; // Extract orderNumber from the URL
-  const updatedOrderData = req.body;
-
-  console.log("Received request to update order:", orderNumber);
-  console.log("Request body:", updatedOrderData);
+  const { orderNumber } = req.params;
+  const updatedData     = req.body;    // new cart + totals
 
   try {
-    // Find the order by orderNumber
     const order = await Order.findOne({ orderNumber });
-
     if (!order) {
       return res.status(404).json({ error: "Order not found" });
     }
 
-    // Update the entire order, including the cart and other fields
-    order.cart = updatedOrderData.cart; // Update the cart with the new items
-    order.subtotal = updatedOrderData.subtotal || order.subtotal; // Update the subtotal if provided
-    order.taxes = updatedOrderData.taxes || order.taxes; // Update the taxes if provided
-    order.total = updatedOrderData.total || order.total; // Update the total if provided
-    order.date = updatedOrderData.date || order.date; // Update the date if provided
-    order.status = updatedOrderData.status || order.status; // Update the status if provided
+    /* ---- Build a quick lookup of the existing items ---- */
+    const existingMap = {};
+    order.cart.forEach((it) => {
+      existingMap[it._id.toString()] = it;   // keep whole item (qty & previousQty)
+    });
 
-    // Save the updated order to the database
-    const updatedOrder = await order.save();
+    /* ---- Merge incoming cart ---- */
+    if (updatedData.cart) {
+      order.cart = updatedData.cart.map((incoming) => {
+        const idStr        = incoming._id?.toString();
+        const existingItem = existingMap[idStr];
 
-    // Return the updated order
-    res.json(updatedOrder);
-  } catch (error) {
-    console.error("Error updating order:", error);
-    res.status(500).json({ error: "Failed to update order", details: error.message });
+        // 1️⃣ If this item already existed:
+        if (existingItem) {
+          // Keep the old previousQty if it was set earlier
+          const previousQtyAlreadySet = existingItem.previousQty ?? null;
+
+          // If qty changed this time and we never set previousQty before ➜ set it now
+          const shouldSetNewPrev =
+            previousQtyAlreadySet == null &&
+            existingItem.quantity !== incoming.quantity;
+
+          return {
+            ...incoming,
+            previousQty: shouldSetNewPrev
+              ? existingItem.quantity      // first time it changed
+              : previousQtyAlreadySet,     // either still null or the value we set earlier
+          };
+        }
+
+        // 2️⃣ New line‑item in the cart (wasn’t there before)
+        return { ...incoming, previousQty: null };
+      });
+    }
+
+    /* ---- Update other order‐level fields ---- */
+    if (updatedData.subtotal !== undefined) order.subtotal = updatedData.subtotal;
+    if (updatedData.taxes    !== undefined) order.taxes    = updatedData.taxes;
+    if (updatedData.total    !== undefined) order.total    = updatedData.total;
+    if (updatedData.date     !== undefined) order.date     = updatedData.date;
+    if (updatedData.status   !== undefined) order.status   = updatedData.status;
+
+    const saved = await order.save();
+    res.json(saved);
+  } catch (err) {
+    console.error("Error updating order:", err);
+    res.status(500).json({ error: "Failed to update order", details: err.message });
   }
 });
+
+
 
 
 router.put("/updateOrderStatus/:orderId", async (req, res) => {

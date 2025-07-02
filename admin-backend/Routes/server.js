@@ -20,6 +20,7 @@ const customerPricing = require('./customerPricing');
 const vendorInventory = require('./vendorInventory');
 const payment = require('./payment');
 const deliveryAddress = require('./saveVendorAddress');
+const profileprice = require('./profilePriceRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 4100;
@@ -65,7 +66,8 @@ app.use('/api', productionRoutes);
 app.use('/api', customerPricing);
 app.use('/api', vendorInventory);
 app.use('/api', payment);
-app.use('/api', deliveryAddress)
+app.use('/api', deliveryAddress);
+app.use('/api', profileprice)
 
 // Default route
 app.get('/', (req, res) => {

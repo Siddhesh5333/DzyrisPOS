@@ -30,7 +30,7 @@ function Login() {
       localStorage.setItem("token", "hardcoded-admin-token");
       localStorage.setItem("userId", "admin-id");
       localStorage.setItem("role", "admin");
-      localStorage.setItem("vendorId", DEFAULT_VENDOR_ID); // Set default for admin
+      localStorage.setItem("vendorId", DEFAULT_VENDOR_ID); // Set default for admin( Main Admin : DzyAdmin , Pass : Dzyris@3701)
       navigate("/dashboard");
       return;
     }

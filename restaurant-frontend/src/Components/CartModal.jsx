@@ -1,11 +1,14 @@
 
 import React, { useContext, useState, useEffect } from "react";
+import { Modal } from 'antd';
 import { CartContext } from "./CartContext";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import "./CartModal.css";
 import { Payment } from "./Payment";
 import api, { baseURL } from "./api"
 import DeliveryAddress from "./DeliveryAddress";
+import BillBreakdown from "./BillBreakdown";
+
 
 const CartModal = ({ closeModal }) => {
   const { cart, addToCart, removeFromCart, clearCart } = useContext(CartContext);
@@ -34,6 +37,11 @@ const CartModal = ({ closeModal }) => {
 
   const [vendorDetails, setVendorDetails] = useState(null);
   const [selectedDeliveryAddress, setSelectedDeliveryAddress] = useState(null);
+  const [isBreakdownModalVisible, setIsBreakdownModalVisible] = useState(false);
+
+
+  const openBreakdownModal = () => setIsBreakdownModalVisible(true);
+  const closeBreakdownModal = () => setIsBreakdownModalVisible(false);
 
   const calculateSubtotal = () => {
     return cart.reduce((total, item) => {
@@ -85,10 +93,9 @@ const CartModal = ({ closeModal }) => {
 
   const discountAmount = calculateDiscountAmount();
 
-  const taxPercentage = 0.12;
+  const taxPercentage = 0;
   const taxes = (subtotal - discountAmount) * taxPercentage;
   const total = subtotal - discountAmount + taxes;
-
 
   // Fetch customers when 'Existing User' is selected
   useEffect(() => {
@@ -140,12 +147,6 @@ const CartModal = ({ closeModal }) => {
   }
 
 
-    const vendorId = localStorage.getItem('vendorId')
-  const data = await api.get(`/getVendor/${vendorId}`);
-  setVendorDetails({...data.data, total});
-
-
-
   // Always show confirmation modal, regardless of priceType
   setShowConfirmModal(true);
 };
@@ -161,7 +162,7 @@ const CartModal = ({ closeModal }) => {
     const data = await api.get('getNextOrderId');
 
     localStorage.setItem("orderId", data.data.newOrderNumber);
-
+    navigate("/SaleOrder");
     await handleConfirmOrder();
   }
 
@@ -305,9 +306,36 @@ const handleAddressSelect = (address) => {
     setSelectedCustomer(customerId);
   };
 
-const handleAddressDelivery = (selectedAddress) => {
-  setSelectedDeliveryAddress(selectedAddress);
+const handleAddressDelivery = async (address) => {
+  if (!address) return false;
+
+  try {
+    await axios.post(`${baseURL}/saveVendorDeliveryAddresses`, {
+      vendorId,
+      addresses: [address], // save only selected or build full list here
+    });
+    setSelectedDeliveryAddress(address); // update parent state
+    return true;
+  } catch (error) {
+    console.error("Error saving address:", error);
+    return false;
+  }
 };
+
+useEffect(() => {
+  const fetchVendorDetails = async () => {
+    try {
+      const vendorId = localStorage.getItem("vendorId");
+      const res = await api.get(`/getVendor/${vendorId}`);
+      setVendorDetails(res.data);
+      console.log("Vendor Details Fetched:", res.data);
+    } catch (err) {
+      console.error("Failed to fetch vendor details:", err);
+    }
+  };
+
+  fetchVendorDetails();
+}, []);
 
 
   
@@ -378,10 +406,24 @@ const handleAddressDelivery = (selectedAddress) => {
             </div>
 
             <div className="cart-summary">
-              <p>Subtotal : ₹{subtotal.toFixed (2)}</p>
+              <h3>Total : ₹{subtotal.toFixed (2)}</h3>
               {discountAmount > 0 && <p>Discount : -₹{discountAmount.toFixed(2)}</p>}
-              <p>GST : ₹{taxes.toFixed(2)}</p>
-              <h3>Total: ₹{total.toFixed(2)}</h3>
+              {/* <p>GST : ₹{taxes.toFixed(2)}</p> */}
+              <h3>
+  <button className="small-btn" onClick={openBreakdownModal} style={{ marginLeft: '10px' }}>
+    View Breakdown
+  </button>
+</h3>
+<BillBreakdown
+  open={isBreakdownModalVisible}
+  onClose={closeBreakdownModal}
+  cart={cart}
+  discountAmount={discountAmount}
+/>
+
+
+
+
               {priceType === "sale" && (
                 <>
                   <div className="radio-group" >
@@ -493,7 +535,9 @@ const handleAddressDelivery = (selectedAddress) => {
 
           <p>Are you sure you want to place this order?</p>
           <div className="confirm-buttons">
-            <Payment handleConfirmOrder={handleConfirmOrder} vendorDetails={vendorDetails}/>
+    <button className="confirm-btn" onClick={handleCOD}>
+              Cash On Delivery
+            </button>
             {/* <button className="confirm-btn" onClick={handleConfirmOrder}>
               Yes, Place Order
             </button> */}
@@ -508,11 +552,16 @@ const handleAddressDelivery = (selectedAddress) => {
 <DeliveryAddress
   vendorId={localStorage.getItem("vendorId")}
   onAddressSelect={(address) => setSelectedDeliveryAddress(address)}
+  handleAddressDelivery={() => handleAddressDelivery(selectedDeliveryAddress)}
 />
 
   <div className="confirm-buttons">
     {/* <Payment handleConfirmOrder={handleConfirmOrder} /> */}
-                { vendorDetails?.paymentModes?.online && <Payment handleConfirmOrder={handleConfirmOrder} vendorDetails={vendorDetails} selectedDeliveryAddress={selectedDeliveryAddress}/>}
+                { vendorDetails?.paymentModes?.online &&  <Payment
+    handleConfirmOrder={handleConfirmOrder}
+    vendorDetails={vendorDetails}
+    selectedDeliveryAddress={selectedDeliveryAddress} // ✅ THIS IS MISSING
+  />}
                 { vendorDetails?.paymentModes?.cod && <button className="confirm-btn" onClick={handleCOD}>
               Cash On Delivery
             </button>}
