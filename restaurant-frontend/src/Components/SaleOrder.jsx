@@ -43,6 +43,7 @@ const SaleOrder = () => {
   const [priceType, setPriceType] = useState(localStorage.getItem("priceType") || "purchase");
   const [restaurants, setRestaurants] = useState([]);
   const [restaurantMap, setRestaurantMap] = useState({});
+  
 
   // ✅ Breakdown modal control
   const [breakdownOpenFor, setBreakdownOpenFor] = useState(null);
@@ -386,10 +387,8 @@ const SaleOrder = () => {
                         </>
                       )
                     ) : (
-                      (order.status === "delivered" ||
-                        restaurantMap[order.cart[0]?.restaurantId] === true ||
-                        !(order.showTracking && !isSale)) &&
-                      !receivedOrders[orderNumber] && (
+                      ( order.status === "delivered" &&
+  !receivedOrders[orderNumber]) && (
                         <>
                           <button
                             className="received-button"

@@ -4,7 +4,7 @@ import Footer from "./Footer";
 import "./Dzyris.css";
 import bg1 from "../img/SEEKH.png";
 import bg2 from "../img/ZINGER.png";
-
+import Header from "./Header";
 // Extracted MenuItem component for better reusability
 // Make sure to add 'onImageClick' to the destructuring of props here
 function MenuItem({ image, name, price, description, quantity, orderLink, onImageClick }) {
@@ -532,8 +532,9 @@ function Dzyris() {
 
     return (
         <>
+        <Header/>
             <div className="container-xxxl position-relative p-0">
-                <nav className="navbar navbar-expand-lg navbar-dark bg-dark px-4 px-lg-5 py-3 py-lg-0">
+                {/* <nav className="navbar navbar-expand-lg navbar-dark bg-dark px-4 px-lg-5 py-3 py-lg-0">
                     <a href="index.html" className="navbar-brand p-0">
                         <img
                             src="dzyrislogo.png"
@@ -557,7 +558,7 @@ function Dzyris() {
                             <Link to="/signup" className="btn btn-primary">Sign Up</Link>
                         </div>
                     </div>
-                </nav>
+                </nav> */}
             </div>
 
             <div id="heroCarousel" className="carousel slide" data-bs-ride="carousel" data-bs-interval="2000">

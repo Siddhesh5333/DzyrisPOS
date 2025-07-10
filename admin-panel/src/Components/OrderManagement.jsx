@@ -5,6 +5,7 @@ import { Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import moment from "moment";
 import { generateInvoicePDF } from "../Components/generateInvoicePDF";
+import { generateDeliveryNotePDF } from "../Components/DeliveryNote";
 import "./OrderManagement.css";
 import { baseURL } from "./api";
 
@@ -95,19 +96,23 @@ const OrderManagement = () => {
   const handleSave = async (values) => {
     try {
       const updatedCart = editableCart.map((it) => ({
-        ...it,
-        totalPrice: it.price * it.quantity,
-      }));
-      const subtotal = updatedCart.reduce((a, i) => a + i.totalPrice, 0);
-      const taxes = subtotal * 0.12;
-      const payload = {
-        cart: updatedCart,
-        subtotal,
-        taxes,
-        total: subtotal + taxes,
-        date: new Date().toISOString(),
-        status: values.status,
-      };
+  ...it,
+  totalPrice: it.price * it.quantity, // this is inclusive of tax
+}));
+
+const totalInclusive = updatedCart.reduce((sum, item) => sum + item.totalPrice, 0);
+const subtotal = totalInclusive / 1.12;
+const taxes = totalInclusive - subtotal;
+
+const payload = {
+  cart: updatedCart,
+  subtotal,
+  taxes,
+  total: totalInclusive,
+  date: new Date().toISOString(),
+  status: values.status,
+};
+
 
       const { data } = await axios.put(
         `/updateOrder/${values.orderNumber}`,
@@ -274,7 +279,7 @@ const OrderManagement = () => {
         <strong>Total Before Tax:</strong>
       </td>
       <td>
-        ₹{(subtotal / 1.12).toFixed(2) /* 12 % GST removed */}
+        ₹{(total / 1.12).toFixed(2) /* 12 % GST removed */}
       </td>
     </tr>
     <tr>
@@ -313,8 +318,11 @@ const OrderManagement = () => {
                 }}
               >
                 <Button onClick={() => handleEdit(order)}>Edit Order</Button>
+                <Button onClick={() => generateDeliveryNotePDF(order)}>
+    Download Delivery Note
+  </Button>
                 <Button type="primary" onClick={() => generateInvoicePDF(order)}>
-                  Download Bill (PDF)
+                  Download Bill(PDF)
                 </Button>
               </div>
             </div>

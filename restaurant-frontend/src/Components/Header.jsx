@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { CartContext } from "./CartContext";
 import { baseURL } from "./api";
 import CartModal from "./CartModal";
-import logo from "../img/dzyrislogo__1___1_-removebg-preview.png"
-import "./Header.css"; // Ensure this import is correct
+import logo from "../img/dzyrislogo__1___1_-removebg-preview.png";
+import "./Header.css";
 
 const Header = ({ priceType }) => {
   const { cart } = useContext(CartContext);
@@ -14,11 +14,15 @@ const Header = ({ priceType }) => {
   const [userRole, setUserRole] = useState("");
   const [username, setUsername] = useState("");
   const [userId, setUserId] = useState("");
-  const dropdownRef = useRef(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
-
+  const dropdownRef = useRef(null);
   const navigate = useNavigate();
+
+  const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
+  const toggleCartModal = () => setCartModalOpen(!isCartModalOpen);
+  const toggleDropdown = () => setIsDropdownOpen(prev => !prev);
+
+  const isLoggedIn = !!userId && userRole !== "guest";
 
   useEffect(() => {
     const storedUserId = localStorage.getItem("userId");
@@ -27,14 +31,11 @@ const Header = ({ priceType }) => {
 
     if (storedUserId) {
       setUserId(storedUserId);
-
       fetch(`${baseURL}/getUsers`)
         .then((res) => res.json())
         .then((users) => {
           const user = users.find((u) => u._id === storedUserId);
-          if (user) {
-            setUsername(user.username);
-          }
+          if (user) setUsername(user.username);
         })
         .catch((err) => console.error("Error fetching users:", err));
     }
@@ -43,9 +44,7 @@ const Header = ({ priceType }) => {
       fetch(`${baseURL}/vendors/${storedVendorId}`)
         .then((res) => res.json())
         .then((data) => {
-          if (data.vendorName) {
-            setVendorName(data.vendorName);
-          }
+          if (data.vendorName) setVendorName(data.vendorName);
         })
         .catch((err) => console.error("Error fetching vendor:", err));
     }
@@ -53,68 +52,57 @@ const Header = ({ priceType }) => {
     if (role) setUserRole(role);
   }, []);
 
-  const toggleCartModal = () => setCartModalOpen(!isCartModalOpen);
-
-  // Added console.logs for debugging state changes
-  const toggleDropdown = () => {
-    console.log("toggleDropdown called. Current isDropdownOpen:", isDropdownOpen);
-    setIsDropdownOpen(prev => !prev); // Use functional update for safety
-    console.log("isDropdownOpen after toggle (will show previous state in this line due to async setState):", !isDropdownOpen);
-  };
-
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // console.log("Click detected:", event.target); // Debugging clicks
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        console.log("Clicked outside dropdown, closing.");
         setIsDropdownOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [dropdownRef]); // Added dropdownRef to dependency array, though it won't change
+  }, []);
 
+  const handleHome = () => navigate("/");
   const handleOrdersClick = () => {
     navigate("/SaleOrder");
     setIsDropdownOpen(false);
   };
-
   const handleProfileClick = () => {
     const storedVendorId = localStorage.getItem("vendorId");
-    if (storedVendorId) {
-      navigate(`/vendor/${storedVendorId}`);
-    }
+    if (storedVendorId) navigate(`/vendor/${storedVendorId}`);
     setIsDropdownOpen(false);
   };
-
   const handleRefundClick = () => {
     navigate("/refund-policy");
     setIsDropdownOpen(false);
   };
-
   const handleAboutClick = () => {
     navigate("/about");
     setIsDropdownOpen(false);
   };
-
   const handleTermsClick = () => {
     navigate("/terms-conditions");
     setIsDropdownOpen(false);
   };
-
   const handleLogin = () => {
     localStorage.clear();
-    navigate("/");
+    navigate("/login");
     setIsDropdownOpen(false);
   };
-
-  const handleHome = () => {
-    navigate("/home");
+  const handleSignup = () => {
+    navigate("/signup");
   };
 
   return (
-    <header className="header flex justify-between items-center py-4">
-      {/* Left container: hamburger + logo side by side */}
+   <header
+  className={`header flex justify-between items-center py-4 ${
+    !isLoggedIn ? "header-before-login" : ""
+  }`}
+>
+
+
+
+      {/* Left: Hamburger + Logo */}
       <div className="hamburger-logo-container">
         <button className="hamburger" onClick={toggleMobileMenu} aria-label="Toggle menu">
           <i className="fas fa-bars"></i>
@@ -128,7 +116,7 @@ const Header = ({ priceType }) => {
         />
       </div>
 
-      {/* Right container: greeting + profile + cart */}
+      {/* Right: Greeting + Buttons */}
       <div className="flex items-center space-x-4">
         <div className="desktop-nav-buttons">
           <span
@@ -137,8 +125,7 @@ const Header = ({ priceType }) => {
               display: "inline-block",
               padding: "5px 6px",
               borderRadius: "12px",
-              background:
-                "linear-gradient(90deg,rgb(204, 13, 210) 0%,rgb(140, 0, 23) 100%)",
+              background: "linear-gradient(90deg,rgb(204, 13, 210) 0%,rgb(140, 0, 23) 100%)",
               color: "#fff",
               fontWeight: "600",
               fontSize: "1rem",
@@ -150,101 +137,74 @@ const Header = ({ priceType }) => {
             onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
             onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           >
-            {userRole === "guest"
-              ? "👋 Hi, Guest!"
+            {userRole === "guest" || !isLoggedIn
+              ? "👋 Welcome!"
               : username && userId && !vendorName
               ? `👤 Hello, ${username}`
               : !username && vendorName
               ? `🏢 Hello from ${vendorName}!`
               : "✨ Welcome!"}
           </span>
-          <button className="btn" onClick={handleHome}>
-            <i className="fas fa-home"></i> Home
-          </button>
-          <button className="btn" onClick={handleAboutClick}>
-            <i className="fas fa-info-circle"></i> About
-          </button>
-          <button className="btn" onClick={handleRefundClick}>
-            <i className="fas fa-undo-alt"></i> Return Policy
-          </button>
-          <button className="btn" onClick={handleTermsClick}>
-            <i className="fas fa-file-contract"></i> Terms & Conditions
-          </button>
-          <button className="btn" onClick={handleOrdersClick}>
-            <i className="fas fa-tags"></i> Orders
-          </button>
-          <button className="btn login-btn" onClick={handleProfileClick}>
-            <i className="fas fa-user"></i> Profile
-          </button>
 
-
-          {/* This conditional rendering is key for showing/hiding */}
-          {console.log('Is dropdown open for rendering?', isDropdownOpen)}
-          {isDropdownOpen && (
-            <div ref={dropdownRef} className="dropdown-menu">
-              <ul>
-                {userRole !== "guest" && (
-                  <>
-                    <li onClick={handleProfileClick}>
-                      <i className="fas fa-user-circle"></i> {username}
-                    </li>
-                  </>
-                )}
-                <li onClick={handleLogin}>
-                  <i className="fas fa-sign-out-alt"></i> Logout
-                </li>
-              </ul>
-            </div>
+          {isLoggedIn ? (
+            <>
+              <button className="btn" onClick={handleHome}>
+                <i className="fas fa-home"></i> Home
+              </button>
+              <button className="btn" onClick={handleAboutClick}>
+                <i className="fas fa-info-circle"></i> About
+              </button>
+              <button className="btn" onClick={handleRefundClick}>
+                <i className="fas fa-undo-alt"></i> Return Policy
+              </button>
+              <button className="btn" onClick={handleTermsClick}>
+                <i className="fas fa-file-contract"></i> Terms & Conditions
+              </button>
+              <button className="btn" onClick={handleOrdersClick}>
+                <i className="fas fa-tags"></i> Orders
+              </button>
+              <button className="btn login-btn" onClick={handleProfileClick}>
+                <i className="fas fa-user"></i> Profile
+              </button>
+              <button
+                className="btn cart-btn"
+                onClick={toggleCartModal}
+                aria-label="Open cart"
+              >
+                <i className="fas fa-shopping-cart"></i> {cart?.length || 0}
+              </button>
+              <button className="btn login-btn" onClick={handleLogin}>
+                <i className="fas fa-sign-out-alt"></i> Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="btn login-btn" onClick={handleLogin}>
+                <i className="fas fa-sign-in-alt"></i> Login
+              </button>
+              <button className="btn login-btn" onClick={handleSignup}>
+                <i className="fas fa-user-plus"></i> Signup
+              </button>
+            </>
           )}
-
-          <button
-            className="btn-rotate cart-btn"
-            onClick={toggleCartModal}
-            hidden={!cart?.length}
-            aria-label="Open cart"
-          >
-            <i className="fas fa-shopping-cart"></i> {cart?.length || 0}
-          </button>
-          <button
-            className="btn cart-btn"
-            onClick={toggleCartModal}
-            hidden={cart?.length}
-            aria-label="Open cart"
-          >
-            <i className="fas fa-shopping-cart"></i> {cart?.length || 0}
-          </button>
-                    <button className="btn login-btn" onClick={handleLogin}>
-            <i className="fas fa-sign-out-alt"></i>
-          </button>
         </div>
       </div>
 
-      {/* Mobile menu shown only on mobile */}
-      {isMobileMenuOpen && (
+      {/* Mobile Menu */}
+      {isMobileMenuOpen && isLoggedIn && (
         <div className="mobile-menu">
           <ul>
-            <li onClick={handleHome}>
-              <i className="fas fa-home"></i> Home
-            </li>
-            <li onClick={handleAboutClick}>
-              <i className="fas fa-info-circle" ></i> About
-            </li>
-            <li onClick={handleRefundClick}>
-              <i className="fas fa-undo-alt"></i> Return Policy
-            </li>
-            <li onClick={handleTermsClick}>
-              <i className="fas fa-file-contract"></i> Terms & Conditions
-            </li>
-            <li onClick={handleOrdersClick}>
-              <i className="fas fa-tags"></i> Orders
-            </li>
-            <li onClick={handleProfileClick}> {/* Added for mobile profile dropdown */}
-              <i className="fas fa-user"></i> Profile
-            </li>
+            <li onClick={handleHome}><i className="fas fa-home"></i> Home</li>
+            <li onClick={handleAboutClick}><i className="fas fa-info-circle"></i> About</li>
+            <li onClick={handleRefundClick}><i className="fas fa-undo-alt"></i> Return Policy</li>
+            <li onClick={handleTermsClick}><i className="fas fa-file-contract"></i> Terms & Conditions</li>
+            <li onClick={handleOrdersClick}><i className="fas fa-tags"></i> Orders</li>
+            <li onClick={handleProfileClick}><i className="fas fa-user"></i> Profile</li>
           </ul>
         </div>
       )}
 
+      {/* Cart Modal */}
       {isCartModalOpen && <CartModal closeModal={toggleCartModal} />}
     </header>
   );

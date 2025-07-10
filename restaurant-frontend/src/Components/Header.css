@@ -142,6 +142,10 @@
     padding-top: 0rem !important;
     padding-bottom: 0rem !important;
 }
+.header-before-login {
+  background: #212529 !important;
+}
+
 
 @keyframes rotate {
   0% {

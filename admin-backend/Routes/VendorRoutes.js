@@ -38,7 +38,8 @@ router.post('/addVendor', async (req, res) => {
       state,
       city,
       gstIn,
-      paymentModes: { cod: false, online: true }
+      paymentModes: req.body.paymentModes || { cod: false, online: false }
+
     });
 
     // Save to database

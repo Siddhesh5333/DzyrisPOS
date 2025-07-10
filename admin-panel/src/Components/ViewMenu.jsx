@@ -183,7 +183,7 @@ const ViewMenu = () => {
 
           <Button
             type="primary"
-            style={{ marginLeft: 16 }}
+            style={{  }}
             onClick={() => setProfileModalOpen(true)}  // open modal
           >
             Profile Pricing

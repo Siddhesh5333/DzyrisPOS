@@ -166,57 +166,53 @@ router.get("/searchOrders", async (req, res) => {
 });
 
 // Edit an existing order by order number
+// routes/order.js  (or wherever your order routes live)
+
 router.put("/updateOrder/:orderNumber", async (req, res) => {
   const { orderNumber } = req.params;
-  const updatedData     = req.body;    // new cart + totals
+  const updatedData     = req.body;        // cart + totals coming from client
 
   try {
     const order = await Order.findOne({ orderNumber });
-    if (!order) {
-      return res.status(404).json({ error: "Order not found" });
-    }
+    if (!order) return res.status(404).json({ error: "Order not found" });
 
-    /* ---- Build a quick lookup of the existing items ---- */
-    const existingMap = {};
-    order.cart.forEach((it) => {
-      existingMap[it._id.toString()] = it;   // keep whole item (qty & previousQty)
+    /* ──────────────────────────────────── build lookup of existing items */
+    const existingById = {};
+    order.cart.forEach((item) => {
+      existingById[item._id.toString()] = item;   // keep full object
     });
 
-    /* ---- Merge incoming cart ---- */
+    /* ──────────────────────────────────── merge incoming cart */
     if (updatedData.cart) {
       order.cart = updatedData.cart.map((incoming) => {
-        const idStr        = incoming._id?.toString();
-        const existingItem = existingMap[idStr];
+        const idStr   = incoming._id?.toString();
+        const current = existingById[idStr];
 
-        // 1️⃣ If this item already existed:
-        if (existingItem) {
-          // Keep the old previousQty if it was set earlier
-          const previousQtyAlreadySet = existingItem.previousQty ?? null;
-
-          // If qty changed this time and we never set previousQty before ➜ set it now
-          const shouldSetNewPrev =
-            previousQtyAlreadySet == null &&
-            existingItem.quantity !== incoming.quantity;
+        if (current) {
+          const qtyChanged = current.quantity !== incoming.quantity;
 
           return {
             ...incoming,
-            previousQty: shouldSetNewPrev
-              ? existingItem.quantity      // first time it changed
-              : previousQtyAlreadySet,     // either still null or the value we set earlier
+            previousQty: qtyChanged
+              ? current.quantity           // ALWAYS overwrite with the value that *was* in DB
+              : current.previousQty ?? null,
           };
         }
 
-        // 2️⃣ New line‑item in the cart (wasn’t there before)
+        /* brand‑new line‑item */
         return { ...incoming, previousQty: null };
       });
     }
 
-    /* ---- Update other order‐level fields ---- */
+    /* ──────────────────────────────────── copy order‑level fields */
     if (updatedData.subtotal !== undefined) order.subtotal = updatedData.subtotal;
     if (updatedData.taxes    !== undefined) order.taxes    = updatedData.taxes;
     if (updatedData.total    !== undefined) order.total    = updatedData.total;
     if (updatedData.date     !== undefined) order.date     = updatedData.date;
     if (updatedData.status   !== undefined) order.status   = updatedData.status;
+
+    /* make sure Mongoose notices array mutations */
+    order.markModified("cart");
 
     const saved = await order.save();
     res.json(saved);
@@ -225,6 +221,7 @@ router.put("/updateOrder/:orderNumber", async (req, res) => {
     res.status(500).json({ error: "Failed to update order", details: err.message });
   }
 });
+
 
 
 
