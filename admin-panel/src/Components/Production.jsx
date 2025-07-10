@@ -251,12 +251,26 @@ const Production = () => {
   prefix={<SearchOutlined style={{ color: "rgba(0,0,0,0.45)" }} />}
 />
 
-          <List bordered dataSource={filteredMenuItems} renderItem={(item) => (
-            <List.Item style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span>{item.name}</span>
-              <InputNumber min={1} placeholder="Quantity in kgs" onChange={(value) => handleQuantityChange(item._id, value)} style={{ width: "200px" }} />
-            </List.Item>
-          )} />
+          <List
+  bordered
+  dataSource={filteredMenuItems}
+  renderItem={(item) => (
+    <List.Item
+      key={item._id}
+      style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+    >
+      <span>{item.name}</span>
+      <InputNumber
+        min={1}
+        placeholder="Quantity in kgs"
+        value={quantities[item._id] || ''}  // ✅ This is key
+        onChange={(value) => handleQuantityChange(item._id, value)}
+        style={{ width: "200px" }}
+      />
+    </List.Item>
+  )}
+/>
+
 
           <Button type="primary" htmlType="submit">Add Production</Button>
         </Form>

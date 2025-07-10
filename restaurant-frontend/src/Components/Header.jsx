@@ -76,6 +76,10 @@ const Header = ({ priceType }) => {
     navigate("/refund-policy");
     setIsDropdownOpen(false);
   };
+  const handleMenu = () => {
+    navigate("/home");
+    setIsDropdownOpen(false);
+  };
   const handleAboutClick = () => {
     navigate("/about");
     setIsDropdownOpen(false);
@@ -148,7 +152,7 @@ const Header = ({ priceType }) => {
 
           {isLoggedIn ? (
             <>
-              <button className="btn" onClick={handleHome}>
+              <button className="btn" onClick={handleMenu}>
                 <i className="fas fa-home"></i> Home
               </button>
               <button className="btn" onClick={handleAboutClick}>
@@ -194,7 +198,7 @@ const Header = ({ priceType }) => {
       {isMobileMenuOpen && isLoggedIn && (
         <div className="mobile-menu">
           <ul>
-            <li onClick={handleHome}><i className="fas fa-home"></i> Home</li>
+            <li onClick={handleMenu}><i className="fas fa-home"></i> Home</li>
             <li onClick={handleAboutClick}><i className="fas fa-info-circle"></i> About</li>
             <li onClick={handleRefundClick}><i className="fas fa-undo-alt"></i> Return Policy</li>
             <li onClick={handleTermsClick}><i className="fas fa-file-contract"></i> Terms & Conditions</li>
