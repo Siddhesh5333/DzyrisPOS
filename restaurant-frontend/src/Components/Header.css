@@ -159,65 +159,91 @@
 
 
 /* Hide desktop buttons on small screens */
+/* ✅ Desktop by default (no change) */
+
+/* ✅ Mobile adjustments */
 @media (max-width: 768px) {
-  .header .login-btn {
+  /* Hide all other buttons except cart, login, and signup */
+  .header .btn:not(.cart-btn):not(.login-btn):not(.signup-btn) {
     display: none;
   }
 
-  .header .btn:not(.cart-btn),
-  .btn-rotate:not(.cart-btn) {
-    display: none;
+  /* ✅ Make login & signup buttons small and only show icons */
+  .header .login-btn,
+  .header .signup-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;          /* small padding */
+    margin-left: 4px;      /* small spacing */
+    border-radius: 6px;    /* rounded */
+    font-size: 0;          /* hide text */
+    width: 36px;           /* fixed width */
+    height: 36px;          /* fixed height */
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    color: #ff0040;
+    cursor: pointer;
   }
-.hamburger-logo-container {
-  display: flex;
-  align-items: center;
-  gap: 10px; /* spacing between hamburger and logo */
-  margin-left: -8%;
-}
 
+  .header .login-btn i,
+  .header .signup-btn i {
+    font-size: 18px;       /* icon size */
+    margin: 0;             /* remove text spacing */
+  }
+
+  .header .login-btn:hover,
+  .header .signup-btn:hover {
+    background-color: #f3f4f6;
+  }
+
+  /* Hamburger + Logo adjustments */
+  .hamburger-logo-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: -8%;
+  }
 
   .hamburger {
     display: block;
-    font-size: 1.5rem; 
+    font-size: 1.5rem;
     background: none;
     border: none;
     color: black;
   }
 
-  /* Header.css */
+  /* Mobile menu styling */
+  .mobile-menu {
+    position: absolute;
+    top: 60px; /* adjust as per header height */
+    left: 0;
+    width: 250px;
+    background-color: white;
+    border-right: 1px solid #ddd;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    z-index: 999;
+    padding: 10px;
+  }
 
-.mobile-menu {
-  position: absolute;
-  top: 60px; /* adjust as per your header height */
-  left: 0;
-  width: 250px;
-  background-color: white;
-  border-right: 1px solid #ddd;
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-  z-index: 999;
-  padding: 10px;
+  .mobile-menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .mobile-menu li {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+  }
+
+  .mobile-menu li:hover {
+    background-color: #f0f0f0;
+  }
 }
 
-.mobile-menu ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.mobile-menu li {
-  padding: 10px;
-  border-bottom: 1px solid #eee;
-  cursor: pointer;
-}
-
-.mobile-menu li:hover {
-  background-color: #f0f0f0;
-}
-
-  
-}
-
-/* Show desktop buttons on larger screens */
+/* ✅ Show desktop buttons normally */
 @media (min-width: 769px) {
   .hamburger {
     display: none;

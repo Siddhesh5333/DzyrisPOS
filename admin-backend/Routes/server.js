@@ -21,9 +21,18 @@ const vendorInventory = require('./vendorInventory');
 const payment = require('./payment');
 const deliveryAddress = require('./saveVendorAddress');
 const profileprice = require('./profilePriceRoutes');
+const billing = require('./billingRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 4100;
+
+// // CORS configuration
+// const corsOptions = {
+//   origin: ['http://localhost:4200', 'http://localhost:4300'], // Replace with your frontend's URL
+//   methods: ['GET', 'POST', 'PUT', 'DELETE'],
+//   allowedHeaders: ['Content-Type', 'Authorization'],
+//   credentials: true,
+// };
 
 // CORS configuration
 const corsOptions = {
@@ -67,7 +76,8 @@ app.use('/api', customerPricing);
 app.use('/api', vendorInventory);
 app.use('/api', payment);
 app.use('/api', deliveryAddress);
-app.use('/api', profileprice)
+app.use('/api', profileprice);
+app.use('/api', billing)
 
 // Default route
 app.get('/', (req, res) => {

@@ -115,10 +115,10 @@ router.get('/getVendor/:id', async (req, res) => {
   try {
     const vendorId = req?.params?.id
     const id = new mongoose.Types.ObjectId(vendorId)
-    const vendor = await Vendor.findOne({ _id: id }); // Get all vendors from DB
-    if (vendor.length === 0) {
-      return res.status(404).json({ message: "No vendors found" });
-    }
+    const vendor = await Vendor.findById(id);
+if (!vendor) {
+  return res.status(404).json({ message: "No vendor found with this ID" });
+}
     res.json(vendor); // Send the vendor list in response
   } catch (err) {
     console.error("Error fetching vendors:", err);

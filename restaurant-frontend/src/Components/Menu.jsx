@@ -20,6 +20,8 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
+
+
   useEffect(() => {
     const fetchVendors = async () => {
       try {
@@ -130,8 +132,10 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
 
 
   const handleAddToCart = (item) => {
-    addToCart({ ...item, quantity: 1, addOns: [] });
-  };
+  addToCart({ ...item, quantity: 1, addOns: [] });
+};
+
+
 
   const handleQuantityChange = (item, operation) => {
     if (operation === "increment") {
@@ -231,6 +235,7 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
               </div>
             );
           })}
+
         </div>
       )}
     </section>

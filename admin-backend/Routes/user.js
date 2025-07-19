@@ -31,6 +31,39 @@ router.post('/addUser', async (req, res) => {
   }
 });
 
+// routes/userRoutes.js (or wherever you keep your routes)
+router.put('/changeVendorPassword/:vendorId', async (req, res) => {
+  try {
+    const { vendorId } = req.params;
+    const { oldPassword, newPassword } = req.body;
+
+    // ✅ Validate input
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ message: "Old and new passwords are required." });
+    }
+
+    // ✅ Find the user by vendorId
+    const user = await User.findOne({ vendorId });
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // ✅ Compare old password (since you’re storing plain text now)
+    if (user.password !== oldPassword) {
+      return res.status(400).json({ message: "Current password is incorrect." });
+    }
+
+    // ✅ Update password
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: "Password updated successfully!" });
+  } catch (err) {
+    console.error("❌ Error changing password:", err);
+    res.status(500).json({ message: "Server error while changing password." });
+  }
+});
+
 
 router.get('/getUsers', async (req, res) => {
   try {

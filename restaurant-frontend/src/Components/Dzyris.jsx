@@ -569,12 +569,12 @@ function Dzyris() {
                             <img src="your-slide1-background.jpg" alt="Slide 1 Background" className="slide-bg-image" />
                         </div>
                         <div>
-                            <img
+                            {/* <img
                                 src="51UJxv24EAL-removebg-preview.png"
                                 alt="logo"
                                 className="carousel-logo slide1-logo"
                                 style={{ position: 'absolute', top: 8, left: 10, width: '8%', height: '13%', zIndex: 1, marginTop: '1%', marginRight: '4%', marginLeft: '40%' }}
-                            />
+                            /> */}
                         </div>
                         <div className="container-xxl py-5 bg-dark hero-header mb-5">
                             <div className="container my-5 py-5">

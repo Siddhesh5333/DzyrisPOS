@@ -149,6 +149,7 @@ const Header = ({ priceType }) => {
               ? `🏢 Hello from ${vendorName}!`
               : "✨ Welcome!"}
           </span>
+          
 
           {isLoggedIn ? (
             <>
@@ -167,7 +168,7 @@ const Header = ({ priceType }) => {
               <button className="btn" onClick={handleOrdersClick}>
                 <i className="fas fa-tags"></i> Orders
               </button>
-              <button className="btn login-btn" onClick={handleProfileClick}>
+              <button className="btn" onClick={handleProfileClick}>
                 <i className="fas fa-user"></i> Profile
               </button>
               <button
@@ -177,7 +178,7 @@ const Header = ({ priceType }) => {
               >
                 <i className="fas fa-shopping-cart"></i> {cart?.length || 0}
               </button>
-              <button className="btn login-btn" onClick={handleLogin}>
+              <button className="btn" onClick={handleLogin}>
                 <i className="fas fa-sign-out-alt"></i> Logout
               </button>
             </>

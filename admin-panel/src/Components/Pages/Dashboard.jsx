@@ -25,6 +25,7 @@ import Production from '../Production';
 import Customer from '../CustomerPricing';
 import VendorInventory from '../VendorInventory';
 import Attendance from '../WorkerAttendance';
+import Billing from '../BillConfig';
 import Home from '../AllHome';
 import logo from './img/Logo.png';
 
@@ -153,6 +154,13 @@ const Dashboard = () => {
         </>
       );
     }
+    if (selectedMenu === '16') {
+      return (
+        <>
+          <Billing />
+        </>
+      );
+    }
     if (selectedMenu === '9') return <VendorInventory />;
   };
 
@@ -214,6 +222,7 @@ const Dashboard = () => {
           {userRole === 'admin' && <Menu.Item key="13">Todays Production</Menu.Item>}
           {userRole === 'admin' && <Menu.Item key="14">Payment Report</Menu.Item>}
           {userRole === 'admin' && <Menu.Item key="15">Attendance Report</Menu.Item>}
+          {userRole === 'vendor' && <Menu.Item key="16">Bill Configuration</Menu.Item>}
         </Menu>
 
         {/* Toggle Button - Always Visible on Mobile */}
