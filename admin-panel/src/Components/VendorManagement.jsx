@@ -75,7 +75,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
       phone: values.phone,
       email: values.email,
       paymentModes: {
-        cod: values.paymentModes?.cod || false,
+        cod: values.paymentModes?.cod || true,
         online: values.paymentModes?.online || false,
       },
     };
@@ -209,14 +209,18 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
   style={{ marginBottom: 16 }}
 >
   {() => (
-    <div>
-      <Form.Item name={["paymentModes", "online"]} valuePropName="checked" noStyle>
-        <Checkbox>Online Payment</Checkbox>
-      </Form.Item>
-      <Form.Item name={["paymentModes", "cod"]} valuePropName="checked" noStyle>
-        <Checkbox style={{ marginLeft: 16 }}>Cash on Delivery</Checkbox>
-      </Form.Item>
-    </div>
+   <Form.Item label="Payment Modes" required>
+  <div>
+    <Form.Item name={["paymentModes", "online"]} valuePropName="checked" noStyle>
+      <Checkbox>Online Payment</Checkbox>
+    </Form.Item>
+    <Form.Item name={["paymentModes", "cod"]} valuePropName="checked" noStyle>
+      <Checkbox style={{ marginLeft: 16 }}>Cash on Delivery</Checkbox>
+    </Form.Item>
+  </div>
+</Form.Item>
+
+
   )}
 </Form.Item>
 

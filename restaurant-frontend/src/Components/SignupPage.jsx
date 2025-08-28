@@ -67,6 +67,7 @@ function SignupPage() {
 
 
 
+
   useEffect(() => {
     fetch('https://raw.githubusercontent.com/nshntarora/Indian-Cities-JSON/master/cities.json')
       .then(response => response.json())
@@ -125,16 +126,21 @@ function SignupPage() {
 
     try {
       const requestData = {
-        email,
-        mobile,
-        phone,
-        vendorId,
-        vendorName,
-        vendorAddress,
-        state: selectedState,
-        city: selectedCity,
-        gstIn,
-      }
+  email,
+  mobile,
+  phone,
+  vendorId,
+  vendorName,
+  vendorAddress,
+  state: selectedState,
+  city: selectedCity,
+  gstIn,
+  paymentModes: {
+    cod: true,
+    online: false
+  }
+}
+
 
       if (!username || !password || !role || !email || !mobile || !selectedCity || !vendorId || !vendorName || !vendorAddress || !selectedState) {
         message.error("Please fill all mandatory fields (username, password, email, mobile, name, address, state, city)")
@@ -177,7 +183,6 @@ function SignupPage() {
       setIsLoading(false);
     }
   };
-
 
 
   return (
@@ -391,6 +396,7 @@ function SignupPage() {
       </div>
     </div>
   );
+  
 }
 
 export default SignupPage;

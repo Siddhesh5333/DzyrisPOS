@@ -1,6 +1,5 @@
 import axios from 'axios';
-// export const  baseURL = 'http://localhost:4100/api'
-export const  baseURL = 'https://dev.digitalexamregistration.com/api'
+export const  baseURL = 'https://order.dzyris.in/api'
 
 const api = axios.create({
   baseURL // Base URL for the backend

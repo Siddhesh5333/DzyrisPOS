@@ -136,6 +136,10 @@ function Temp() {
         state: selectedState,
         city: selectedCity,
         gstIn,
+        paymentModes: {
+    cod: true,
+    online: false
+  }
       }
 
       // if (!username || !password || !role || !email || !mobile || !selectedCity || !vendorId|| !vendorName || !vendorAddress || !selectedState  ) {

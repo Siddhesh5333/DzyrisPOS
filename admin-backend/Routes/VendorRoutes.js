@@ -22,6 +22,8 @@ router.post('/addVendor', async (req, res) => {
       gstIn,
     } = req.body;
 
+
+
     // Validate that all required fields are provided
     if (!email || !mobile || !city || !vendorId || !vendorName || !vendorAddress || !state) {
       return res.status(400).json({ error: "All fields (vendorId, emailId, mobileNumber, city, vendorName, vendorAddress, state) are required" });
@@ -38,11 +40,14 @@ router.post('/addVendor', async (req, res) => {
       state,
       city,
       gstIn,
-      paymentModes: req.body.paymentModes || { cod: false, online: false }
+     paymentModes: {
+  cod:  true,
+  online: false
+}
+
 
     });
-
-    // Save to database
+        // Save to database
     await newVendor.save();
     return res.status(201).json({ message: "Vendor added successfully!", vendor: newVendor });
   } catch (error) {

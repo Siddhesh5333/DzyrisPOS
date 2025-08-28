@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from 'react-router-dom';
 import Footer from "./Footer";
 import "./Dzyris.css";
-import bg1 from "../img/SEEKH.png";
+import bg1 from "../img/seekh.png";
 import bg2 from "../img/ZINGER.png";
 import Header from "./Header";
 // Extracted MenuItem component for better reusability
