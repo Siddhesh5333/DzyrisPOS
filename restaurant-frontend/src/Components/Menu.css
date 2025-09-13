@@ -193,6 +193,22 @@
   margin-top: 0.5rem;
 }
 
+.packet-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 15px 0;
+  text-align: left;
+}
+
+.packet-options label {
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.packet-options input {
+  margin-right: 8px;
+}
 
 .action-btn {
   padding: 0.5rem 1rem;

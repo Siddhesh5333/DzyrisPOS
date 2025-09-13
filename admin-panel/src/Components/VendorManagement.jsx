@@ -209,7 +209,7 @@ const VendorManagement = ({ vendorData, onSubmit }) => {
   style={{ marginBottom: 16 }}
 >
   {() => (
-   <Form.Item label="Payment Modes" required>
+   <Form.Item>
   <div>
     <Form.Item name={["paymentModes", "online"]} valuePropName="checked" noStyle>
       <Checkbox>Online Payment</Checkbox>

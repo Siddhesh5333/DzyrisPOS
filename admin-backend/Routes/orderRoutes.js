@@ -1,6 +1,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const Order = require("../Models/Order");
+const Inventory = require("../Models/Inventory"); // adjust path if different
 const VendorInventory = require('../Models/VendorInventory');
 const { generateNextOrderId } = require("../utils/generate-next-order-id");
 
@@ -227,14 +228,14 @@ router.put("/updateOrder/:orderNumber", async (req, res) => {
 
 
 router.put("/updateOrderStatus/:orderId", async (req, res) => {
-  const { orderNumber } = req.params;
+  const { orderId } = req.params;
   const updatedOrderData = req.body;
 
-  console.log("Received request to update order:", orderNumber);
+  console.log("Received request to update order:", orderId);
   console.log("Request body:", updatedOrderData);
 
   try {
-    const order = await Order.findOne({ orderNumber });
+    const order = await Order.findOne({ orderNumber: orderId });
 
     if (!order) {
       return res.status(404).json({ error: "Order not found" });
@@ -243,15 +244,21 @@ router.put("/updateOrderStatus/:orderId", async (req, res) => {
     const prevStatus = order.status;
 
     // Update fields
-    order.cart = updatedOrderData.cart || order.cart;
+    order.cart     = updatedOrderData.cart || order.cart;
     order.subtotal = updatedOrderData.subtotal || order.subtotal;
-    order.taxes = updatedOrderData.taxes || order.taxes;
-    order.total = updatedOrderData.total || order.total;
-    order.date = updatedOrderData.date || order.date;
-    order.status = updatedOrderData.status || order.status;
+    order.taxes    = updatedOrderData.taxes || order.taxes;
+    order.total    = updatedOrderData.total || order.total;
+    order.date     = updatedOrderData.date || order.date;
+    order.status   = updatedOrderData.status || order.status;
 
-    // Inventory update if priceType is "purchase" and status becomes "received"
-    if (order.priceType === "purchase" && prevStatus !== "received" && order.status === "received") {
+    /** ---------------- INVENTORY LOGIC ---------------- **/
+
+    // Purchase Orders -> Stock IN (on "received")
+    if (
+      order.priceType === "purchase" &&
+      prevStatus !== "received" &&
+      order.status === "received"
+    ) {
       for (const item of order.cart) {
         const { vendorId, restaurantId, _id: menuItemId, quantity } = item;
 
@@ -265,16 +272,17 @@ router.put("/updateOrderStatus/:orderId", async (req, res) => {
             vendorId,
             restaurantId,
             menuItemId,
-            stock: quantity
+            stock: quantity,
           }).save();
         }
       }
     }
 
+    // Sale Orders -> Stock OUT (on "confirmed")
     if (
       order.priceType === "sale" &&
-      prevStatus !== "booked" &&
-      order.status === "booked"
+      prevStatus !== "confirmed" &&
+      order.status === "confirmed"
     ) {
       for (const item of order.cart) {
         const { vendorId, restaurantId, _id: menuItemId, quantity } = item;
@@ -283,12 +291,15 @@ router.put("/updateOrderStatus/:orderId", async (req, res) => {
 
         if (inventory) {
           inventory.stock -= quantity;
+          if (inventory.stock < 0) inventory.stock = 0; // prevent negative stock
           await inventory.save();
         } else {
           console.warn(`No inventory found for sale item: ${menuItemId}, vendor: ${vendorId}`);
         }
       }
     }
+
+    /** ------------------------------------------------- **/
 
     const updatedOrder = await order.save();
     res.json(updatedOrder);
@@ -298,5 +309,76 @@ router.put("/updateOrderStatus/:orderId", async (req, res) => {
     res.status(500).json({ error: "Failed to update order", details: error.message });
   }
 });
+
+router.post("/updateInventoryOnConfirm", async (req, res) => {
+  try {
+    const { orderId } = req.body;
+
+    if (!orderId) {
+      return res.status(400).json({ error: "Order ID is required" });
+    }
+
+    // 1. Fetch order
+    const order = await Order.findById(orderId);
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    if (order.status !== "confirmed") {
+      return res.status(400).json({ error: "Order is not confirmed" });
+    }
+
+    // 2. Validate all inventories first
+    for (const item of order.cart) {
+      const menuItemId = item.menuItemId || item._id;
+
+      const inventory = await Inventory.findOne({
+        restaurantId: item.restaurantId,
+        "stock.menuItemId": menuItemId,
+      });
+
+      if (!inventory) {
+        return res.status(404).json({
+          error: `Inventory not found for menuItem ${item.name}`,
+        });
+      }
+
+      const stockItem = inventory.stock.find(
+        (s) => s.menuItemId.toString() === menuItemId.toString()
+      );
+
+      if (!stockItem) {
+        return res.status(404).json({
+          error: `Menu item ${item.name} not found in inventory`,
+        });
+      }
+
+      if (stockItem.inStock < item.quantity) {
+        return res.status(400).json({
+          error: `Insufficient stock for ${item.name}`,
+        });
+      }
+    }
+
+    // 3. Subtract stock
+    for (const item of order.cart) {
+      const menuItemId = item.menuItemId || item._id;
+
+      await Inventory.updateOne(
+        { restaurantId: item.restaurantId, "stock.menuItemId": menuItemId },
+        { $inc: { "stock.$.inStock": -item.quantity } }
+      );
+    }
+
+    res.json({ success: true, message: "Inventory updated successfully" });
+  } catch (err) {
+    console.error("Inventory update error:", err.message);
+    res
+      .status(500)
+      .json({ error: "Internal server error", details: err.message });
+  }
+});
+
+
 
 module.exports = router;

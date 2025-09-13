@@ -96,7 +96,10 @@ const InventoryManagement = () => {
       setStockData({});
     }
   };
-
+const getTotalStock = () => {
+  const mergedStock = { ...stockData, ...updatedStock }; // Use updated stock if present
+  return Object.values(mergedStock).reduce((acc, val) => acc + Number(val || 0), 0);
+};
   const handleStockChange = (value, itemId) => {
     setUpdatedStock((prev) => ({
       ...prev,
@@ -162,7 +165,7 @@ const InventoryManagement = () => {
           </Option>
         ))}
       </Select>
-
+<h3 className="total-stock">Total Stock: {getTotalStock()} Kg</h3>
       {menuItems.length > 0 ? (
         <>
           <Table

@@ -10,7 +10,7 @@ import "./OrderManagement.css";
 import { baseURL } from "./api";
 
 const OrderManagement = () => {
-  const DEFAULT_RESTAURANT_ID = "6809efb2b20b1507f16a52b6";
+  const DEFAULT_RESTAURANT_ID = "682db56b038ddec1b8527d1c";
 
   const [orders, setOrders]               = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
@@ -94,50 +94,62 @@ const OrderManagement = () => {
 
   /* ----------  save order edits ---------- */
   const handleSave = async (values) => {
-    try {
-      const updatedCart = editableCart.map((it) => ({
-  ...it,
-  totalPrice: it.price * it.quantity, // this is inclusive of tax
-}));
+  try {
+    const updatedCart = editableCart.map((it) => ({
+      ...it,
+      totalPrice: it.price * it.quantity, // inclusive of tax
+    }));
 
-const totalInclusive = updatedCart.reduce((sum, item) => sum + item.totalPrice, 0);
-const subtotal = totalInclusive / 1.12;
-const taxes = totalInclusive - subtotal;
+    const totalInclusive = updatedCart.reduce(
+      (sum, item) => sum + item.totalPrice,
+      0
+    );
+    const subtotal = totalInclusive / 1.12;
+    const taxes = totalInclusive - subtotal;
 
-const payload = {
-  cart: updatedCart,
-  subtotal,
-  taxes,
-  total: totalInclusive,
-  date: new Date().toISOString(),
-  status: values.status,
-};
+    const payload = {
+      cart: updatedCart,
+      subtotal,
+      taxes,
+      total: totalInclusive,
+      date: new Date().toISOString(),
+      status: values.status,
+    };
 
+    // 1. Update order first
+    const { data } = await axios.put(
+      `/updateOrder/${values.orderNumber}`,
+      payload
+    );
 
-      const { data } = await axios.put(
-        `/updateOrder/${values.orderNumber}`,
-        payload
-      );
-      message.success("Order updated successfully");
-
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.orderNumber === values.orderNumber ? { ...o, ...data } : o
-        )
-      );
-      setFilteredOrders((prev) =>
-        prev.map((o) =>
-          o.orderNumber === values.orderNumber ? { ...o, ...data } : o
-        )
-      );
-
-      setEditingOrder(null);
-      form.resetFields();
-      setEditableCart([]);
-    } catch (err) {
-      message.error(err.response?.data?.message || "Failed to update order.");
+    // 2. If order is confirmed & sale → call stock API
+    if (values.status === "confirmed" && (editingOrder?.priceType === "purchase")) {
+      await axios.post("/updateInventoryOnConfirm", {
+        orderId: editingOrder._id,
+      });
+      message.success("Stock reduced from inventory ✅");
     }
-  };
+
+    message.success("Order updated successfully");
+
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.orderNumber === values.orderNumber ? { ...o, ...data } : o
+      )
+    );
+    setFilteredOrders((prev) =>
+      prev.map((o) =>
+        o.orderNumber === values.orderNumber ? { ...o, ...data } : o
+      )
+    );
+
+    setEditingOrder(null);
+    form.resetFields();
+    setEditableCart([]);
+  } catch (err) {
+    message.error(err.response?.data?.message || "Failed to update order.");
+  }
+};
 
   const handleEdit = (order) => {
     setEditingOrder(order);

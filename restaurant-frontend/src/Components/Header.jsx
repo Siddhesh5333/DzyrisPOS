@@ -172,12 +172,15 @@ const Header = ({ priceType }) => {
                 <i className="fas fa-user"></i> Profile
               </button>
               <button
-                className="btn cart-btn"
-                onClick={toggleCartModal}
-                aria-label="Open cart"
-              >
-                <i className="fas fa-shopping-cart"></i> {cart?.length || 0}
-              </button>
+  className="btn cart-btn"
+  onClick={toggleCartModal}
+  aria-label="Open cart"
+>
+  <span className="cart-content">
+    <i className="fas fa-shopping-cart"></i>
+    <span>{cart?.length || 0}</span>
+  </span>
+</button>
               <button className="btn" onClick={handleLogin}>
                 <i className="fas fa-sign-out-alt"></i> Logout
               </button>
@@ -200,11 +203,12 @@ const Header = ({ priceType }) => {
         <div className="mobile-menu">
           <ul>
             <li onClick={handleMenu}><i className="fas fa-home"></i> Home</li>
+            <li onClick={handleProfileClick}><i className="fas fa-user"></i> Profile</li>
             <li onClick={handleAboutClick}><i className="fas fa-info-circle"></i> About</li>
             <li onClick={handleRefundClick}><i className="fas fa-undo-alt"></i> Return Policy</li>
             <li onClick={handleTermsClick}><i className="fas fa-file-contract"></i> Terms & Conditions</li>
-            <li onClick={handleOrdersClick}><i className="fas fa-tags"></i> Orders</li>
-            <li onClick={handleProfileClick}><i className="fas fa-user"></i> Profile</li>
+            <li onClick={handleOrdersClick}><i className="fas fa-tags"></i> Orders</li> 
+             <li onClick={handleLogin}><i className="fas fa-sign-out-alt"></i> Logout</li>
           </ul>
         </div>
       )}

@@ -146,6 +146,14 @@
   background: #212529 !important;
 }
 
+.cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;           /* spacing between icon and qty */
+  font-size: 0.9rem;  /* smaller size for small screens */
+  padding: 6px 10px;
+}
 
 @keyframes rotate {
   0% {
@@ -247,5 +255,39 @@
 @media (min-width: 769px) {
   .hamburger {
     display: none;
+  }
+}
+@media (max-width: 768px) {
+  .desktop-nav-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 8px; /* small spacing */
+  }
+
+  .vendor-greeting {
+    font-size: 0.8rem; /* shrink text */
+    padding: 3px 6px;  /* less padding */
+    white-space: nowrap; /* prevent breaking into two lines */
+  }
+
+  .cart-btn {
+    font-size: 0.8rem; /* shrink icon + number */
+    padding: 4px 6px;
+  }
+
+  .btn {
+    font-size: 0.75rem;
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 600px) {
+  .cart-btn {
+    font-size: 0.8rem;   /* shrink text on mobile */
+    padding: 4px 8px;
+  }
+  .cart-btn i {
+    font-size: 1rem;     /* shrink icon */
   }
 }
