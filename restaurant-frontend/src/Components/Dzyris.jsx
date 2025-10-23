@@ -134,7 +134,7 @@ function Dzyris() {
             orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
-            image: 'Aloo Tikki.png',
+            image: 'Alootikki.jpg',
             name: 'Aloo Tikki',
             price: 'MRP ₹ 300/-',
             description: 'A bold and spicy fusion for those who love a little heat in their meals-experience the thrill of fiery flavours!',

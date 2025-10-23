@@ -1,5 +1,6 @@
 const express = require("express");
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const Order = require("../Models/Order");
 const Inventory = require("../Models/Inventory"); // adjust path if different
 const VendorInventory = require('../Models/VendorInventory');
@@ -10,37 +11,92 @@ const router = express.Router();
 // Place an order
 router.post("/placeOrder", async (req, res) => {
   try {
-    const { cart, subtotal, taxes, total, date, priceType, customerName, customerContact, paymentMode, orderNumber } = req.body;
+    const {
+      cart,
+      subtotal, // subtotal excluding tax
+      priceType,
+      customerName,
+      customerContact,
+      paymentMode,
+      orderNumber,
+      additionalCharges = [],
+      vendorId,
+      taxConfig,
+      taxes: frontendTaxes
+    } = req.body;
 
+    if (!cart || cart.length === 0) {
+      return res.status(400).json({ error: "Cart is empty." });
+    }
+
+    // Validate cart items
     for (const item of cart) {
       if (!item.vendorId || !item.imgPath) {
-        return res.status(400).json({ error: "Cart items must include vendorId and imgPath." });
+        return res
+          .status(400)
+          .json({ error: "Cart items must include vendorId and imgPath." });
       }
     }
 
-    // Generate a unique order number
-    // const orderNumber = crypto.randomBytes(6).toString("hex").toUpperCase();
+    // Use taxes from frontend if sent, otherwise calculate
+    let taxesArray = frontendTaxes || [];
 
-    // Create the new order
+    if (!frontendTaxes && taxConfig) {
+      const taxableAmount = subtotal;
+const subtotal =
+      subtotal -
+      taxesArray.reduce((sum, t) => sum + t.amount, 0) +
+      additionalCharges.reduce((sum, c) => sum + parseFloat(c.amount || 0), 0);
+
+      if (taxConfig.type === "CGST_SGST") {
+        const cgstAmount = (taxableAmount * taxConfig.cgst) / 100;
+        const sgstAmount = (taxableAmount * taxConfig.sgst) / 100;
+        taxesArray.push(
+          { gstType: "CGST", rate: taxConfig.cgst, amount: cgstAmount },
+          { gstType: "SGST", rate: taxConfig.sgst, amount: sgstAmount }
+        );
+      } else if (taxConfig.type === "IGST") {
+        const igstAmount = (taxableAmount * taxConfig.igst) / 100;
+        taxesArray.push({
+          gstType: "IGST",
+          rate: taxConfig.igst,
+          amount: igstAmount,
+        });
+      }
+    }
+
+    // Calculate grand total
+    const total = subtotal
+
+    // Create order
     const newOrder = new Order({
       orderNumber,
       cart,
       subtotal,
-      taxes,
+      taxes: taxesArray,
       total,
-      date: new Date(date),
+      date: new Date(),
       priceType,
       customerName,
       customerContact,
-      paymentMode
+      paymentMode,
+      additionalCharges,
     });
+
     await newOrder.save();
-    res.status(201).json({ message: "Order placed successfully!", order: newOrder });
+
+    res
+      .status(201)
+      .json({ message: "Order placed successfully!", order: newOrder });
   } catch (error) {
     console.error("Error placing order:", error);
-    res.status(500).json({ error: "Failed to place order", details: error.message });
+    res
+      .status(500)
+      .json({ error: "Failed to place order", details: error.message });
   }
 });
+
+
 
 // Fetch all orders where type = "purchase"
 router.get("/getAllOrders", async (req, res) => {
@@ -171,19 +227,19 @@ router.get("/searchOrders", async (req, res) => {
 
 router.put("/updateOrder/:orderNumber", async (req, res) => {
   const { orderNumber } = req.params;
-  const updatedData     = req.body;        // cart + totals coming from client
+  const updatedData     = req.body;        // cart + totals + charges coming from client
 
   try {
     const order = await Order.findOne({ orderNumber });
     if (!order) return res.status(404).json({ error: "Order not found" });
 
-    /* ──────────────────────────────────── build lookup of existing items */
+    /* ──────────────────────────────── build lookup of existing items */
     const existingById = {};
     order.cart.forEach((item) => {
-      existingById[item._id.toString()] = item;   // keep full object
+      existingById[item._id.toString()] = item;
     });
 
-    /* ──────────────────────────────────── merge incoming cart */
+    /* ──────────────────────────────── merge incoming cart */
     if (updatedData.cart) {
       order.cart = updatedData.cart.map((incoming) => {
         const idStr   = incoming._id?.toString();
@@ -195,26 +251,34 @@ router.put("/updateOrder/:orderNumber", async (req, res) => {
           return {
             ...incoming,
             previousQty: qtyChanged
-              ? current.quantity           // ALWAYS overwrite with the value that *was* in DB
+              ? current.quantity
               : current.previousQty ?? null,
           };
         }
 
-        /* brand‑new line‑item */
+        // brand-new line-item
         return { ...incoming, previousQty: null };
       });
+      order.markModified("cart");
     }
 
-    /* ──────────────────────────────────── copy order‑level fields */
+    /* ──────────────────────────────── handle additionalCharges */
+    if (updatedData.additionalCharges !== undefined) {
+      order.additionalCharges = updatedData.additionalCharges.map((ch) => ({
+        label: ch.label || ch.name || "Extra",   // fallback if frontend sends `name`
+        amount: ch.amount || 0,
+      }));
+      order.markModified("additionalCharges");
+    }
+
+    /* ──────────────────────────────── copy order-level fields */
     if (updatedData.subtotal !== undefined) order.subtotal = updatedData.subtotal;
     if (updatedData.taxes    !== undefined) order.taxes    = updatedData.taxes;
     if (updatedData.total    !== undefined) order.total    = updatedData.total;
     if (updatedData.date     !== undefined) order.date     = updatedData.date;
     if (updatedData.status   !== undefined) order.status   = updatedData.status;
 
-    /* make sure Mongoose notices array mutations */
-    order.markModified("cart");
-
+    /* ──────────────────────────────── save */
     const saved = await order.save();
     res.json(saved);
   } catch (err) {
@@ -222,6 +286,7 @@ router.put("/updateOrder/:orderNumber", async (req, res) => {
     res.status(500).json({ error: "Failed to update order", details: err.message });
   }
 });
+
 
 
 
@@ -250,6 +315,8 @@ router.put("/updateOrderStatus/:orderId", async (req, res) => {
     order.total    = updatedOrderData.total || order.total;
     order.date     = updatedOrderData.date || order.date;
     order.status   = updatedOrderData.status || order.status;
+    order.additionalCharges = updatedOrderData.additionalCharges || order.additionalCharges;
+
 
     /** ---------------- INVENTORY LOGIC ---------------- **/
 
@@ -313,66 +380,47 @@ router.put("/updateOrderStatus/:orderId", async (req, res) => {
 router.post("/updateInventoryOnConfirm", async (req, res) => {
   try {
     const { orderId } = req.body;
-
-    if (!orderId) {
+    if (!orderId)
       return res.status(400).json({ error: "Order ID is required" });
-    }
 
-    // 1. Fetch order
     const order = await Order.findById(orderId);
-    if (!order) {
-      return res.status(404).json({ error: "Order not found" });
-    }
-
-    if (order.status !== "confirmed") {
+    if (!order) return res.status(404).json({ error: "Order not found" });
+    if (order.status !== "confirmed")
       return res.status(400).json({ error: "Order is not confirmed" });
-    }
 
-    // 2. Validate all inventories first
     for (const item of order.cart) {
-      const menuItemId = item.menuItemId || item._id;
+      const menuItemId = new mongoose.Types.ObjectId(item._id);
+      const restaurantId = new mongoose.Types.ObjectId(item.restaurantId);
 
-      const inventory = await Inventory.findOne({
-        restaurantId: item.restaurantId,
-        "stock.menuItemId": menuItemId,
-      });
+      // Determine the unit
+      const is1kg = item.name.toLowerCase().includes("1kg");
+      const is500gm =
+        item.name.toLowerCase().includes("500g") ||
+        item.name.toLowerCase().includes("500gm");
 
-      if (!inventory) {
-        return res.status(404).json({
-          error: `Inventory not found for menuItem ${item.name}`,
-        });
-      }
+      // Build the $inc object dynamically
+      const incField = {};
+      if (is1kg) incField["stock.$[elem].stock1kg"] = -item.quantity;
+      if (is500gm) incField["stock.$[elem].stock500gm"] = -item.quantity;
 
-      const stockItem = inventory.stock.find(
-        (s) => s.menuItemId.toString() === menuItemId.toString()
+      const result = await Inventory.updateOne(
+        { restaurantId },
+        { $inc: incField },
+        {
+          arrayFilters: [{ "elem.menuItemId": menuItemId }],
+        }
       );
 
-      if (!stockItem) {
-        return res.status(404).json({
-          error: `Menu item ${item.name} not found in inventory`,
-        });
+      if (result.modifiedCount === 0) {
+        return res
+          .status(400)
+          .json({ error: `Insufficient stock for ${item.name}` });
       }
-
-      if (stockItem.inStock < item.quantity) {
-        return res.status(400).json({
-          error: `Insufficient stock for ${item.name}`,
-        });
-      }
-    }
-
-    // 3. Subtract stock
-    for (const item of order.cart) {
-      const menuItemId = item.menuItemId || item._id;
-
-      await Inventory.updateOne(
-        { restaurantId: item.restaurantId, "stock.menuItemId": menuItemId },
-        { $inc: { "stock.$.inStock": -item.quantity } }
-      );
     }
 
     res.json({ success: true, message: "Inventory updated successfully" });
   } catch (err) {
-    console.error("Inventory update error:", err.message);
+    console.error("Inventory update error:", err);
     res
       .status(500)
       .json({ error: "Internal server error", details: err.message });

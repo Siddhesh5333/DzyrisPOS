@@ -45,7 +45,7 @@ export const generateDeliveryNotePDF = async (order) => {
   doc.text(`State: ${vendor.state || "N/A"}`, 14, 75);
 
   /* -------------------- Items Table ---------------------- */
-  const tableColumn = ["S.No", "Description", "Qty", "Unit"];
+  const tableColumn = ["S.No", "Description", "Qty"];
   let totalQty = 0;
 
   const tableRows = cart.map((item, index) => {
@@ -56,7 +56,6 @@ export const generateDeliveryNotePDF = async (order) => {
       index + 1,
       item.name || "",
       qty.toFixed(2),
-      "Kg",
     ];
   });
 

@@ -142,7 +142,7 @@ const Header = ({ priceType }) => {
             onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           >
             {userRole === "guest" || !isLoggedIn
-              ? "👋 Welcome!"
+              ? "👋 Welcome! please login/signup to place order"
               : username && userId && !vendorName
               ? `👤 Hello, ${username}`
               : !username && vendorName
@@ -172,7 +172,7 @@ const Header = ({ priceType }) => {
                 <i className="fas fa-user"></i> Profile
               </button>
               <button
-  className="btn cart-btn"
+  className={`btn cart-btn ${cart?.length > 0 ? "btn-rotate" : ""}`}
   onClick={toggleCartModal}
   aria-label="Open cart"
 >
@@ -181,6 +181,7 @@ const Header = ({ priceType }) => {
     <span>{cart?.length || 0}</span>
   </span>
 </button>
+
               <button className="btn" onClick={handleLogin}>
                 <i className="fas fa-sign-out-alt"></i> Logout
               </button>
@@ -193,6 +194,17 @@ const Header = ({ priceType }) => {
               <button className="btn login-btn" onClick={handleSignup}>
                 <i className="fas fa-user-plus"></i> Signup
               </button>
+              <button
+  className={`btn cart-btn ${cart?.length > 0 ? "btn-rotate" : ""}`}
+  onClick={toggleCartModal}
+  aria-label="Open cart"
+>
+  <span className="cart-content">
+    <i className="fas fa-shopping-cart"></i>
+    <span>{cart?.length || 0}</span>
+  </span>
+</button>
+              
             </>
           )}
         </div>

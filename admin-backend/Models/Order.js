@@ -16,16 +16,22 @@ const orderSchema = new mongoose.Schema({
       name: { type: String, required: true },
       price: { type: Number, required: true },
       quantity: { type: Number, required: true },
-      previousQty: { type: Number, default: null }, // ✅ NEW FIELD to track old quantity
+      previousQty: { type: Number, default: null }, // ✅ Track old qty
       totalPrice: { type: Number, required: true },
       imgPath: { type: String },
     },
   ],
-  customerName: { type: String },
-  customerContact: { type: Number },
-  paymentMode: { type: String },
-  subtotal: { type: Number },
-  taxes: { type: Number },
+  customerName: { type: String, default: "" },
+  customerContact: { type: String, default: "" }, // ✅ Allow empty string instead of Number
+  paymentMode: { type: String, default: "" },
+  subtotal: { type: Number, required: true },
+  taxes: [
+    {
+      gstType: { type: String, required: true },  // ✅ match payload ("CGST", "SGST")
+      rate: { type: Number, required: true },
+      amount: { type: Number, required: true },
+    },
+  ],
   total: { type: Number, required: true },
   date: { type: Date, required: true },
   priceType: {
@@ -48,6 +54,12 @@ const orderSchema = new mongoose.Schema({
     ],
     default: "booked",
   },
+  additionalCharges: [
+    {
+      label: { type: String, required: true },
+      amount: { type: Number, required: true },
+    },
+  ],
 });
 
 module.exports = mongoose.model("Order", orderSchema);

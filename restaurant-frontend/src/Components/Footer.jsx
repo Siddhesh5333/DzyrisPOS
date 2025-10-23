@@ -27,8 +27,9 @@ const Footer = () => {
 
         <div className="footer-section contact">
           <h4>Contact Us</h4>
-          <p>Email: helpdesk@dzyris.in</p>
-          <p>Phone: +91 9022707285</p>
+          <p>Email: customersupport@dzyris.in</p>
+          <p>Customer Care: +91 9168527160</p>
+          <p>Technical Support: +91 9860405100</p>
           <p>Address: Mori gaon Kaman road, Vasai-Virar, Maharashtra, 401209</p>
         </div>
       </div>

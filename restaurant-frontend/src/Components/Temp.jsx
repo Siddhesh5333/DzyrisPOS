@@ -173,7 +173,7 @@ function Temp() {
 
       if (userResponse.status === 201) {
         message.success("User details added successfully!");
-        navigate('/')
+        navigate('/login')
       } else {
         console.error("Enter unique username")
         return;
@@ -386,7 +386,7 @@ function Temp() {
                 {!isGstUnique && <p style={{color: "red"}}> gst shoud be unique</p>}
                 <div style={{display: "flex", flexDirection: "row", gap: "55%", paddingLeft: "30px", paddingRight: "30px"}}>
                 <Button style={{backgroundColor: "#34a8eb", color: "white"}}  onClick={closePopup}>Edit</Button>
-                <Button style={{backgroundColor: "#5ceb34", color: "white"}} onClick={handleSignup}>Confirm</Button>
+                <Button style={{backgroundColor: "#5ceb34", color: "white"}} onClick={handleSignup}>Confirmed</Button>
                 </div>
               </div>
             </div>
@@ -400,3 +400,149 @@ function Temp() {
 }
 
 export default Temp;
+
+
+
+//   useEffect(() => {
+//     const vendorId = localStorage.getItem("vendorId");
+//     if (!vendorId) {
+//       message.error("Vendor ID not found in local storage!");
+//       return;
+//     }
+
+//     const fetchSettings = async () => {
+//       try {
+//         const res = await axios.get(`${baseURL}/billSettings/${vendorId}`);
+//         if (res.data) {
+//           const settings = res.data;
+//           // ✅ Now form is defined, we can safely call setFieldsValue
+//           form.setFieldsValue({
+//             vendorName: settings.fields.vendorName,
+//             display_vendorName: settings.display.vendorName,
+//             vendorAddress: settings.fields.vendorAddress,
+//             display_vendorAddress: settings.display.vendorAddress,
+//             city: settings.fields.city,
+//             display_city: settings.display.city,
+//             state: settings.fields.state,
+//             display_state: settings.display.state,
+//             gstIn: settings.fields.gstIn,
+//             display_gstIn: settings.display.gstIn,
+//             mobile: settings.fields.mobile,
+//             display_mobile: settings.display.mobile,
+//             billWithoutGst: settings.display.billWithoutGst,
+//           });
+
+//           setLogoUrl(settings.logoUrl || "");
+//           setLogoDisplay(settings.display.logo);
+//           setVendorDetails(settings);
+//         }
+//       } catch (err) {
+//         console.error("❌ Error fetching settings:", err);
+//         message.error("Failed to fetch bill settings.");
+//       }
+//     };
+
+//     fetchSettings();
+//   }, [form]);// removed [form] if form is not defined here
+
+// const handlePrintBill = () => {
+//   if (!vendorDetails) {
+//     alert("Vendor details not loaded yet!");
+//     return;
+//   }
+
+//   const d = vendorDetails.display || {};
+//   const f = vendorDetails.fields || {};
+
+//   const logoHtml = d.logo && vendorDetails.logoUrl ? `<img src="${vendorDetails.logoUrl}" class="logo" /><br/>` : "";
+//   const nameHtml = d.vendorName ? `<strong>${f.vendorName || ""}</strong><br/>` : "";
+
+//   const addressParts = [];
+//   if (d.vendorAddress) addressParts.push(f.vendorAddress || "");
+//   if (d.city) addressParts.push(f.city || "");
+//   if (d.state) addressParts.push(f.state || "");
+//   const addressHtml = addressParts.length > 0 ? `${addressParts.join(", ")}<br/>` : "";
+
+//   const gstHtml = d.gstIn ? `GST No: ${f.gstIn || ""}<br/>` : "";
+//   const contactHtml = d.mobile ? `Contact: ${f.mobile || ""}` : "";
+
+//   const invoiceNo = localStorage.getItem("orderId") || "0001";
+//   const currentDate = new Date().toLocaleDateString("en-GB");
+//   const currentTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+//   const modeOfPayment = "Cash";
+
+//   const subTotal = subtotal.toFixed(2);
+//   const grandTotal = parseFloat(subTotal).toFixed(2);
+
+//   const itemRows = cart
+//     .map((item) => {
+//       const itemTotal = (item.price * item.quantity).toFixed(2);
+//       return `
+//         <tr>
+//           <td>${item.name}</td>
+//           <td style="text-align:right;">₹${item.price}</td>
+//           <td style="text-align:center;">${item.quantity}</td>
+//           <td style="text-align:right;">₹${itemTotal}</td>
+//         </tr>`;
+//     })
+//     .join("");
+
+//   const billContent = `
+//     <html>
+//       <head>
+//         <title>Bill</title>
+//         <style>
+//           body { font-family: Arial, sans-serif; padding: 20px; }
+//           .logo { max-height: 60px; margin-bottom: 10px; }
+//           h2, h3, p { margin: 4px 0; text-align: center; }
+//           table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+//           th, td { padding: 6px; border-bottom: 1px dashed #000; }
+//           th { text-align: left; }
+//           .totals td { border: none; }
+//           .footer { text-align:center; margin-top:20px; font-size:12px; color:gray; }
+//         </style>
+//       </head>
+//       <body>
+//         <div style="text-align:center;">
+//           ${logoHtml}
+//           ${nameHtml}
+//           ${addressHtml}
+//           ${gstHtml}
+//           ${contactHtml}
+//         </div>
+//         <hr/>
+//         <div style="display:flex; justify-content:space-between; margin-top:8px;">
+//           <div>Invoice No: ${invoiceNo}</div>
+//           <div>Date: ${currentDate}</div>
+//         </div>
+//         <table>
+//           <thead>
+//             <tr>
+//               <th>Item</th>
+//               <th style="text-align:right;">Price</th>
+//               <th style="text-align:center;">Qty</th>
+//               <th style="text-align:right;">Total</th>
+//             </tr>
+//           </thead>
+//           <tbody>
+//             ${itemRows}
+//           </tbody>
+//         </table>
+//         <table style="margin-top:10px;">
+//           <tr class="totals"><td colspan="3" style="text-align:right;">Sub-Total:</td><td style="text-align:right;">₹${subTotal}</td></tr>
+//           <tr class="totals"><td colspan="3" style="text-align:right; font-weight:bold;">Total:</td><td style="text-align:right; font-weight:bold;">₹${grandTotal}</td></tr>
+//           <tr class="totals"><td colspan="3" style="text-align:right;">Mode:</td><td style="text-align:right;">${modeOfPayment}</td></tr>
+//         </table>
+//         <div class="footer">
+//           **SAVE PAPER SAVE NATURE !!**<br/>
+//           Time: ${currentTime}
+//         </div>
+//       </body>
+//     </html>`;
+
+//   const printWindow = window.open("", "_blank");
+//   printWindow.document.write(billContent);
+//   printWindow.document.close();
+//   printWindow.focus();
+//   printWindow.print();
+// };

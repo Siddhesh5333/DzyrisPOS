@@ -170,7 +170,7 @@ function SignupPage() {
 
       if (userResponse.status === 201) {
         message.success("User details added successfully!");
-        navigate('/')
+        navigate('/login')
       } else {
         console.error("Enter unique username")
         return;
@@ -273,24 +273,21 @@ function SignupPage() {
               </select>
             </div>
             <div className="form-field">
-              <label htmlFor="city" className="form-label">
-                City<span style={{ color: "red" }}>*</span>
-              </label>
+  <label htmlFor="city" className="form-label">
+    City<span style={{ color: "red" }}>*</span>
+  </label>
 
-              <select className="form-input" name="city" id="city" onChange={(e) => handleCityChange(e)} value={selectedCity}>
+  <input
+    type="text"
+    className="form-input"
+    id="city"
+    name="city"
+    placeholder="Enter city"
+    value={selectedCity}
+    onChange={(e) => setSelectedCity(e.target.value)}
+  />
+</div>
 
-                {!selectedCity && (
-                  <option>select city</option>
-                )
-
-                }
-                {cities.map((city) => (
-                  <option key={city.code} value={city.name}>
-                    {city.name}
-                  </option>
-                ))}
-              </select>
-            </div>
             <div className="form-field">
               <label htmlFor="email" className="form-label">
                 Email ID <span style={{ color: "red" }}>*</span>
@@ -366,7 +363,7 @@ function SignupPage() {
             <button type="submit" onClick={openPopup} className="signup-button" disabled={isLoading}>
               {isLoading ? "Signing in..." : "Sign Up"}
             </button>
-            <p class="text-xs text-muted-foreground">Already have an account? <span onClick={() => navigate("/")} class="sign-up">Login</span>
+            <p class="text-xs text-muted-foreground">Already have an account? <span onClick={() => navigate("/login")} class="sign-up">Login</span>
             </p>
           </div>
 

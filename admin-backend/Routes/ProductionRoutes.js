@@ -6,144 +6,188 @@ const Inventory = require('../Models/Inventory');
 const mongoose = require('mongoose');
 
 // Route to save production entry
-router.post('/addproduction', async (req, res) => {
-    console.log("Received Production Payload:", req.body);
+router.post("/addproduction", async (req, res) => {
+  console.log("Received Production Payload:", req.body);
 
-    const { date, productionid, batch, restaurantId, vendorId, quantities } = req.body;
+  const { date, productionid, batch, restaurantId, vendorId, quantities } = req.body;
 
-    if (!date || !productionid || !batch || !restaurantId || !vendorId || !quantities) {
-        return res.status(400).json({ message: "Missing required fields", received: req.body });
+  if (!date || !productionid || !batch || !restaurantId || !vendorId || !quantities) {
+    return res.status(400).json({ message: "Missing required fields", received: req.body });
+  }
+
+  try {
+    const parsedDate = parseDateString(date);
+
+    if (await Production.findOne({ productionid })) {
+      return res.status(400).json({ message: "Production ID already exists." });
     }
 
-    try {
-        // ✅ Check if productionid already exists
-        const existingProduction = await Production.findOne({ productionid });
-        if (existingProduction) {
-            return res.status(400).json({ message: "Production ID already exists. Use a unique productionid." });
-        }
+    if (await Production.findOne({ batch })) {
+      return res.status(400).json({ message: "Batch code already exists." });
+    }
 
-        // ✅ Check if batch already exists
-        const existingBatch = await Production.findOne({ batch });
-        if (existingBatch) {
-            return res.status(400).json({ message: "Batch code already exists. Use a unique batch code." });
-        }
+    const newProduction = new Production({
+      date: parsedDate,
+      productionid,
+      batch,
+      restaurantId,
+      vendorId,
+      quantities,
+    });
+    await newProduction.save();
 
-        // Fetch menu item names instead of IDs
-        const menuItems = await MenuItem.find({ _id: { $in: Object.keys(quantities) } });
+    // find existing doc for this vendor + restaurant + batch
+    let inventory = await Inventory.findOne({ vendorId, restaurantId, batch });
 
-        // Replace IDs with Names
-        const updatedQuantities = {};
-        menuItems.forEach(item => {
-            updatedQuantities[item.name] = quantities[item._id];
+    if (!inventory) {
+      inventory = new Inventory({
+        vendorId,
+        restaurantId,
+        batch,
+        stock: [],
+      });
+    }
+
+    Object.keys(quantities).forEach((itemId) => {
+      const { kg = 0, gm500 = 0 } = quantities[itemId];
+      const menuItemId = new mongoose.Types.ObjectId(itemId);
+      const producedGrams = kg * 1000 + gm500 * 500;
+
+      inventory.stock.push({
+        menuItemId,
+        stock1kg: kg,
+        stock500gm: gm500,
+        inStockGrams: producedGrams,
+        batch,
+        productionDate: parsedDate,
+      });
+    });
+
+    inventory.lastUpdated = new Date();
+    await inventory.save();
+
+    res.status(201).json({
+      message: "✅ Production entry created and batch-wise inventory updated successfully.",
+    });
+  } catch (error) {
+    console.error("Error saving production:", error);
+    res.status(500).json({ message: "Server error", error });
+  }
+});
+
+function parseDateString(dateStr) {
+  const [day, month, year] = dateStr.split("/");
+  const fullYear = year.length === 2 ? "20" + year : year;
+  return new Date(`${fullYear}-${month}-${day}`);
+}
+
+
+
+router.get("/getProductions", async (req, res) => {
+  try {
+    const { vendorId } = req.query;
+
+    if (!vendorId) {
+      return res.status(400).json({ message: "Vendor ID is required." });
+    }
+
+    // Fetch productions only for the vendor
+    const productions = await Production.find({ vendorId }).populate("restaurantId", "name");
+
+    if (!productions || productions.length === 0) {
+      return res.json([]); // Return empty array safely
+    }
+
+    // ✅ Gather all unique item IDs safely
+    const allItemIds = [
+      ...new Set(
+        productions.flatMap((p) =>
+          p.quantities ? Array.from(p.quantities.keys()) : []
+        )
+      ),
+    ];
+
+    // ✅ Fetch menu item names
+    const menuItems = await MenuItem.find({ _id: { $in: allItemIds } });
+    const itemMap = Object.fromEntries(menuItems.map((m) => [m._id.toString(), m.name]));
+
+    // ✅ Build formatted result
+    const updatedProductions = productions.map((production) => {
+      const formattedQuantities = {};
+
+      if (production.quantities) {
+        production.quantities.forEach((value, key) => {
+          formattedQuantities[itemMap[key] || key] = {
+            "1 kg": value.kg || 0,
+            "500 gm": value.gm500 || 0,
+          };
         });
+      }
 
-        // Create and Save New Production Record
-        const newProduction = new Production({
-            date,
-            productionid,
-            batch,
-            restaurantId,
-            vendorId,
-            quantities: updatedQuantities
+      return {
+        _id: production._id,
+        date: production.date,
+        productionid: production.productionid,
+        batch: production.batch,
+        restaurant: production.restaurantId?.name || "Unknown",
+        quantities: formattedQuantities,
+      };
+    });
+
+    res.json(updatedProductions);
+  } catch (error) {
+    console.error("Error fetching productions:", error.message);
+    res.status(500).json({ message: error.message });
+  }
+});
+
+
+// ✅ Get all productions (for super admin)
+router.get("/getProduction", async (req, res) => {
+  try {
+    const productions = await Production.find().populate("restaurantId", "name");
+
+    if (!productions || productions.length === 0) {
+      return res.json([]);
+    }
+
+    const allItemIds = [
+      ...new Set(
+        productions.flatMap((p) =>
+          p.quantities ? Array.from(p.quantities.keys()) : []
+        )
+      ),
+    ];
+
+    const menuItems = await MenuItem.find({ _id: { $in: allItemIds } });
+    const itemMap = Object.fromEntries(menuItems.map((m) => [m._id.toString(), m.name]));
+
+    const updatedProductions = productions.map((production) => {
+      const formattedQuantities = {};
+
+      if (production.quantities) {
+        production.quantities.forEach((value, key) => {
+          formattedQuantities[itemMap[key] || key] = {
+            "1 kg": value.kg || 0,
+            "500 gm": value.gm500 || 0,
+          };
         });
+      }
 
-        await newProduction.save();
+      return {
+        _id: production._id,
+        date: production.date,
+        productionid: production.productionid,
+        batch: production.batch,
+        restaurant: production.restaurantId?.name || "Unknown",
+        quantities: formattedQuantities,
+      };
+    });
 
-        // ✅ Update Inventory Stock
-        let inventory = await Inventory.findOne({ vendorId, restaurantId });
-
-        if (inventory) {
-            // Inventory exists, update the stock
-            Object.keys(quantities).forEach(itemId => {
-                const menuItemId = new mongoose.Types.ObjectId(itemId);
-                const quantityProduced = parseInt(quantities[itemId], 10);
-
-                const existingStockIndex = inventory.stock.findIndex(s => s.menuItemId.equals(menuItemId));
-                
-                if (existingStockIndex !== -1) {
-                    inventory.stock[existingStockIndex].inStock += quantityProduced; // ✅ Add produced quantity
-                } else {
-                    inventory.stock.push({ menuItemId, inStock: quantityProduced });
-                }
-            });
-
-            await inventory.save();
-        } else {
-            // Inventory does not exist, create a new entry
-            const stockData = Object.keys(quantities).map(itemId => ({
-                menuItemId: new mongoose.Types.ObjectId(itemId),
-                inStock: parseInt(quantities[itemId], 10)
-            }));
-
-            inventory = new Inventory({
-                vendorId,
-                restaurantId,
-                stock: stockData
-            });
-
-            await inventory.save();
-        }
-
-        res.status(201).json({ message: "Production entry created successfully, inventory updated" });
-    } catch (error) {
-        console.error("Error saving production:", error);
-        
-        // Handle unique constraint error for batch
-        if (error.code === 11000 && error.keyPattern.batch) {
-            return res.status(400).json({ message: "Batch code already exists. Use a unique batch code." });
-        }
-
-        res.status(500).json({ message: "Server error", error });
-    }
+    res.json(updatedProductions);
+  } catch (error) {
+    console.error("Error fetching productions:", error.message);
+    res.status(500).json({ message: error.message });
+  }
 });
-
-
-router.get('/getProductions', async (req, res) => {
-    try {
-        const { vendorId } = req.query;
-
-        if (!vendorId) {
-            return res.status(400).json({ message: "Vendor ID is required." });
-        }
-
-        // Fetch only the production entries for the specified vendor
-        const productions = await Production.find({ vendorId }).populate('restaurantId', 'name');
-
-        const updatedProductions = productions.map((production) => ({
-            _id: production._id,
-            date: production.date,
-            productionid: production.productionid,
-            batch: production.batch,
-            restaurant: production.restaurantId ? production.restaurantId.name : "Unknown",
-            quantities: production.quantities,
-        }));
-
-        res.json(updatedProductions);
-    } catch (error) {
-        console.error("Error fetching productions:", error);
-        res.status(500).json({ message: "Server error" });
-    }
-});
-
-router.get('/getProduction', async (req, res) => {
-    try {
-        // Fetch all production entries
-        const productions = await Production.find().populate('restaurantId', 'name');
-
-        const updatedProductions = productions.map((production) => ({
-            _id: production._id,
-            date: production.date,
-            productionid: production.productionid,
-            batch: production.batch,
-            restaurant: production.restaurantId ? production.restaurantId.name : "Unknown",
-            quantities: production.quantities,
-        }));
-
-        res.json(updatedProductions);
-    } catch (error) {
-        console.error("Error fetching productions:", error);
-        res.status(500).json({ message: "Server error" });
-    }
-});
-
 module.exports = router;

@@ -17,27 +17,21 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
   const [selectedSubType, setSelectedSubType] = useState("All");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [packetSizes, setPacketSizes] = useState({});
 
-  // 🔹 State for packet size modal
-  // const [showModal, setShowModal] = useState(false);
-  // const [selectedItem, setSelectedItem] = useState(null);
-  // const [packetSize, setPacketSize] = useState("1kg"); // default
-
+  // ─────────────────────── Fetch Vendors ───────────────────────
   useEffect(() => {
     const fetchVendors = async () => {
       try {
         const response = await fetch(`${baseURL}/getVendor`);
         if (!response.ok) throw new Error("Failed to fetch vendors");
         const data = await response.json();
-
         setVendors(data);
 
         const storedVendorId = localStorage.getItem("vendorId");
-        const defaultVendor = data.find(
-          (v) => v._id === storedVendorId
-        ) || data[0];
+        const defaultVendor =
+          data.find((v) => v._id === storedVendorId) || data[0];
 
         if (defaultVendor) {
           setSelectedVendor(defaultVendor);
@@ -47,10 +41,10 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
         setError(error.message);
       }
     };
-
     fetchVendors();
   }, []);
 
+  // ─────────────────────── Fetch Menu Items ───────────────────────
   useEffect(() => {
     const fetchMenuItems = async () => {
       if (!restaurant) return;
@@ -61,11 +55,17 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
         if (!response.ok) throw new Error("Failed to fetch menu items");
         const data = await response.json();
 
-        // Filter only active menu items
         const activeItems = data.filter((item) => item.active === true);
-
         setMenuItems(activeItems);
         setUpdatedMenuItems(activeItems);
+
+        // Initialize packet sizes
+        const defaultPacketSizes = {};
+        activeItems.forEach((item) => {
+          defaultPacketSizes[item._id] = "1kg";
+        });
+        setPacketSizes(defaultPacketSizes);
+
         setError(null);
       } catch (error) {
         setError(error.message);
@@ -73,10 +73,10 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
         setIsLoading(false);
       }
     };
-
     fetchMenuItems();
   }, [restaurant]);
 
+  // ─────────────────────── Fetch Product Pricing ───────────────────────
   useEffect(() => {
     const fetchProductPricing = async () => {
       if (!selectedVendor || menuItems.length === 0) return;
@@ -89,92 +89,118 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
 
         const data = await response.json();
 
-        const updatedItems = menuItems.map((item) => {
-          const pricingForItem = data.pricing.find(
-            (pricing) =>
-              pricing.menuItemId._id.toString() === item._id.toString()
-          );
+        const updatedItems = menuItems
+          .map((item) => {
+            const pricingForItem = data.pricing?.find(
+              (p) => p.menuItemId?._id?.toString() === item._id.toString()
+            );
 
-          return {
-            ...item,
-            price: pricingForItem
-              ? priceType === "sale"
-                ? pricingForItem.salePrice
-                : pricingForItem.purchasePrice
-              : item.price,
-          };
-        });
+            const salePrice = pricingForItem?.salePrice ?? item.price ?? 0;
+            const purchasePrice = pricingForItem?.purchasePrice ?? item.price ?? 0;
+
+            if (item.restricted && (!pricingForItem || (!salePrice && !purchasePrice)) && item.price === 0) {
+              return null;
+            }
+
+           const prices = {
+  "1kg":
+    priceType === "sale"
+      ? (pricingForItem?.salePrice > 0
+          ? pricingForItem.salePrice
+          : item.price1kg ?? item.price ?? 0)
+      : (pricingForItem?.purchasePrice > 0
+          ? pricingForItem.purchasePrice
+          : item.price1kg ?? item.price ?? 0),
+
+  "500gms":
+    priceType === "sale"
+      ? (pricingForItem?.salePrice500 > 0
+          ? pricingForItem.salePrice500
+          : item.price500gm ?? 0)
+      : (pricingForItem?.purchasePrice500 > 0
+          ? pricingForItem.purchasePrice500
+          : item.price500gm ?? 0),
+
+  "250gms":
+    priceType === "sale"
+      ? (pricingForItem?.salePrice250 > 0
+          ? pricingForItem.salePrice250
+          : item.price250gm ?? 0)
+      : (pricingForItem?.purchasePrice250 > 0
+          ? pricingForItem.purchasePrice250
+          : item.price250gm ?? 0),
+};
+
+
+
+            return {
+              ...item,
+              prices,
+              price: prices["1kg"], // default
+            };
+          })
+          .filter(Boolean);
 
         setUpdatedMenuItems(updatedItems);
       } catch (error) {
         setError(error.message);
       }
     };
-
     fetchProductPricing();
   }, [selectedVendor, menuItems, restaurant._id, priceType]);
 
-  // Type and SubType Lists (dynamic)
+  // ─────────────────────── Filters ───────────────────────
   const availableTypes = ["All", ...new Set(menuItems.map((item) => item.type))];
-
-  // Modified SubType Logic
   const availableSubTypesRaw = [
     ...new Set(
       menuItems
         .filter((item) => selectedType === "All" || item.type === selectedType)
-        .map((item) => (item.subType ? item.subType : "Others"))
+        .map((item) => item.subType ?? "Others")
     ),
   ];
-
-  const availableSubTypes = [
-    "All",
-    ...availableSubTypesRaw.filter((st) => st !== "Others"),
-    "Others",
-  ];
+  const availableSubTypes = ["All", ...availableSubTypesRaw.filter((st) => st !== "Others"), "Others"];
 
   const filteredItems = updatedMenuItems.filter((item) => {
     const typeMatch = selectedType === "All" || item.type === selectedType;
-    const itemSubType = item.subType ? item.subType : "Others";
-    const subTypeMatch =
-      selectedSubType === "All" || itemSubType === selectedSubType;
-    const searchMatch = item.name
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
+    const subTypeMatch = selectedSubType === "All" || (item.subType ?? "Others") === selectedSubType;
+    const searchMatch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     return typeMatch && subTypeMatch && searchMatch;
   });
 
-  // 🔹 Open modal instead of adding directly
-  // const handleAddToCart = (item) => {
-  //   setSelectedItem(item);
-  //   setShowModal(true);
-  // };
+  // ─────────────────────── Quantity & Packet Handlers ───────────────────────
+const handleQuantityChange = (item, operation) => {
+  const selectedPacket = packetSizes[item._id] || "1kg";
+  const cartKey = `${item.id}-${selectedPacket}`;
 
-  // 🔹 Confirm packet size & add to cart
-  // const confirmAddToCart = () => {
-  //   if (selectedItem) {
-  //     addToCart({ ...selectedItem, quantity: 1, addOns: [], packetSize });
-  //     setShowModal(false);
-  //     setSelectedItem(null);
-  //     setPacketSize("1kg"); // reset default
-  //   }
-  // };
+  const cartItem = cart.find((c) => c.cartKey === cartKey);
+  if (!cartItem) return;
 
-  const handleQuantityChange = (item, operation) => {
-    if (operation === "increment") {
-      addToCart({ ...item, quantity: item.quantity + 1 });
-    } else if (operation === "decrement") {
-      if (item.quantity > 1) {
-        addToCart({ ...item, quantity: item.quantity - 1 });
-      } else {
-        removeFromCart(item.id);
-      }
+  if (operation === "increment") {
+    addToCart({ ...cartItem, quantity: cartItem.quantity + 1 });
+  } else if (operation === "decrement") {
+    if (cartItem.quantity > 1) {
+      addToCart({ ...cartItem, quantity: cartItem.quantity - 1 });
+    } else {
+      removeFromCart(cartKey);
     }
+  }
+};
+
+
+
+  const handlePacketSizeChange = (itemId, value) => {
+    setPacketSizes((prev) => ({ ...prev, [itemId]: value }));
+
+    setUpdatedMenuItems((prev) =>
+      prev.map((item) =>
+        item._id === itemId
+          ? { ...item, price: item.prices?.[value] ?? item.price ?? 0 }
+          : item
+      )
+    );
   };
 
-  const handlePriceTypeChange = (event) => {
-    setPriceType(event.target.value);
-  };
-
+  // ─────────────────────── Render ───────────────────────
   if (isLoading) return <div>Loading...</div>;
 
   return (
@@ -190,10 +216,7 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
       <section className="menu my-8">
         <div className="menu-head">
           <h2 className="Restitle">{restaurant.name} - Menu</h2>
-          <button
-            className="back"
-            onClick={() => (window.location.href = "/home")}
-          >
+          <button className="back" onClick={() => (window.location.href = "/home")}>
             Back to Home
           </button>
         </div>
@@ -205,27 +228,23 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
               key={type}
               onClick={() => {
                 setSelectedType(type);
-                setSelectedSubType("All"); // reset subType when type changes
+                setSelectedSubType("All");
               }}
-              className={`filter-btn ${
-                selectedType === type ? "active" : ""
-              }`}
+              className={`filter-btn ${selectedType === type ? "active" : ""}`}
             >
               {type}
             </button>
           ))}
         </div>
 
-        {/* SubType Filter (only when a Type is selected) */}
+        {/* SubType Filter */}
         {selectedType !== "All" && (
           <div className="filter-options">
             {availableSubTypes.map((subType) => (
               <button
                 key={subType}
                 onClick={() => setSelectedSubType(subType)}
-                className={`filter-btn ${
-                  selectedSubType === subType ? "active" : ""
-                }`}
+                className={`filter-btn ${selectedSubType === subType ? "active" : ""}`}
               >
                 {subType}
               </button>
@@ -234,60 +253,94 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
         )}
 
         {filteredItems.length === 0 ? (
-          <p>
-            No menu items available for {selectedType}{" "}
-            {selectedSubType !== "All" ? `- ${selectedSubType}` : ""}.
-          </p>
+          <p>No menu items available for {selectedType} {selectedSubType !== "All" ? `- ${selectedSubType}` : ""}.</p>
         ) : (
           <div className="menu-grid">
             {filteredItems.map((item, index) => {
               const cartItem = cart.find(
-                (cartItem) => cartItem.id === item.id
+                (c) =>
+                  c._id === item._id &&
+                  c.packetSize === (packetSizes[item._id] || "1kg")
               );
+
               return (
                 <div key={index} className="menu-card">
-                  <img
-                    src={item.type === "Veg" ? vegLogo : nonVegLogo}
-                    alt={item.type}
-                    className="food-logo"
-                  />
-                  <img
-                    src={`${baseURL}/${item.imgPath}`}
-                    alt={item.name}
-                    className="menu-img"
-                  />
+                  <img src={item.type === "Veg" ? vegLogo : nonVegLogo} alt={item.type} className="food-logo" />
+                  <img src={`${baseURL}/${item.imgPath}`} alt={item.name} className="menu-img" />
                   <div className="menu-info">
                     <h3 className="menu-name">{item.name}</h3>
                     <p className="menu-desc">{item.description}</p>
-                    <span className="menu-price">₹ {item.price}</span>
+
+                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+  {(
+    (item.prices?.["500gms"] ?? 0) > 0 || 
+    (item.prices?.["250gms"] ?? 0) > 0
+  ) ? (
+    // Show packet size dropdown if 500gms or 250gms price exists
+    <select
+      value={packetSizes[item._id] || "1kg"}
+      onChange={(e) => handlePacketSizeChange(item._id, e.target.value)}
+      className="packet-select"
+    >
+      <option value="1kg">1 kg</option>
+      {(item.prices?.["500gms"] ?? 0) > 0 && (
+        <option value="500gms">500 gms</option>
+      )}
+      {(item.prices?.["250gms"] ?? 0) > 0 && (
+        <option value="250gms">250 gms</option>
+      )}
+    </select>
+  ) : (
+    // No dropdown → just show "1kg"
+    <span style={{ fontWeight: "bold" }}>1 kg</span>
+
+  )}
+
+  <span className="menu-price">₹ {item.price}</span>
+</div>
+
+
                     {cartItem ? (
-                      <div className="item-quantity">
-                        <button
-                          className="filter-btn"
-                          onClick={() =>
-                            handleQuantityChange(cartItem, "decrement")
-                          }
-                        >
-                          −
-                        </button>
-                        <span>{cartItem.quantity}</span>
-                        <button
-                          className="filter-btn"
-                          onClick={() =>
-                            handleQuantityChange(cartItem, "increment")
-                          }
-                        >
-                          +
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-  className="add-to-cart-btn"
-  onClick={() => addToCart({ ...item, quantity: 1, addOns: [] })}
->
-                        Add to Cart
-                      </button>
-                    )}
+  <div className="qty-row">
+    {/* Packet size dropdown */}
+
+    {/* Quantity controls */}
+    <div className="item-quantity">
+      <button
+        className="filter-btn"
+        onClick={() => handleQuantityChange(cartItem, "decrement")}
+      >
+        −
+      </button>
+      <span>{cartItem.quantity}</span>
+      <button
+        className="filter-btn"
+        onClick={() => handleQuantityChange(cartItem, "increment")}
+      >
+        +
+      </button>
+    </div>
+  </div>
+) : (
+  <button
+    className="add-to-cart-btn"
+    onClick={() =>
+      addToCart({
+        ...item,
+        quantity: 1,
+        addOns: [],
+        packetSize: packetSizes[item._id] || "1kg",
+        price:
+          item.prices?.[packetSizes[item._id] || "1kg"] ??
+          item.price ??
+          0,
+      })
+    }
+  >
+    Add to Cart
+  </button>
+)}
+
                   </div>
                 </div>
               );
@@ -295,55 +348,6 @@ const Menu = ({ restaurant, priceType: initialPriceType }) => {
           </div>
         )}
       </section>
-
-      {/* 🔹 Modal for Packet Size */}
-      {/* {showModal && (
-  <div className="modal-overlay">
-    <div className="modal-content">
-      <h3>Select Packet Size</h3>
-
-      <div className="packet-options">
-        <label>
-          <input
-            type="radio"
-            value="1kg"
-            checked={packetSize === "1kg"}
-            onChange={(e) => setPacketSize(e.target.value)}
-          />
-          1 kg
-        </label>
-        <label>
-          <input
-            type="radio"
-            value="500gms"
-            checked={packetSize === "500gms"}
-            onChange={(e) => setPacketSize(e.target.value)}
-          />
-          500 gms
-        </label>
-        <label>
-          <input
-            type="radio"
-            value="250gms"
-            checked={packetSize === "250gms"}
-            onChange={(e) => setPacketSize(e.target.value)}
-          />
-          250 gms
-        </label>
-      </div>
-
-      <div className="modal-actions">
-        <button className="filter-btn" onClick={confirmAddToCart}>
-          Confirm
-        </button>
-        <button className="filter-btn" onClick={() => setShowModal(false)}>
-          Cancel
-        </button>
-      </div>
-    </div>
-  </div>
-)} */}
-
     </div>
   );
 };

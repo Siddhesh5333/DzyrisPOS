@@ -118,25 +118,68 @@ router.put("/updateStock", async (req, res) => {
 
 
 // Get stock data for a restaurant (without vendor ID)
-router.get('/getStock', async (req, res) => {
+router.get("/getStock", async (req, res) => {
   const { restaurantId } = req.query;
 
   if (!restaurantId) {
-    return res.status(400).json({ message: 'Restaurant ID is required.' });
+    return res.status(400).json({ message: "Restaurant ID is required." });
   }
 
   try {
-    const inventory = await Inventory.findOne({ restaurantId }).populate('stock.menuItemId', 'name');
+    // ✅ Fetch all inventory documents for this restaurant (all batches)
+    const inventories = await Inventory.find({ restaurantId }).populate("stock.menuItemId", "name");
 
-    if (!inventory) {
-      return res.status(404).json({ message: 'No stock found for this restaurant.' });
+    if (!inventories.length) {
+      return res.status(404).json({ message: "No stock found for this restaurant." });
     }
 
-    return res.status(200).json({ stock: inventory.stock });
+    // ✅ Aggregate total stock for each menuItemId
+    const totalStockMap = {};
+
+    inventories.forEach((inventory) => {
+      inventory.stock.forEach((item) => {
+        const itemId = item.menuItemId._id.toString();
+
+        if (!totalStockMap[itemId]) {
+          totalStockMap[itemId] = {
+            menuItemId: item.menuItemId._id,
+            name: item.menuItemId.name,
+            stock1kg: 0,
+            stock500gm: 0,
+            inStockGrams: 0,
+            batches: [], // 👈 Optional: to show per-batch details
+          };
+        }
+
+        // ✅ Add up totals
+        totalStockMap[itemId].stock1kg += item.stock1kg;
+        totalStockMap[itemId].stock500gm += item.stock500gm;
+        totalStockMap[itemId].inStockGrams += item.inStockGrams;
+
+        // ✅ Keep batch-wise info
+        totalStockMap[itemId].batches.push({
+          batch: item.batch || inventory.batch,
+          stock1kg: item.stock1kg,
+          stock500gm: item.stock500gm,
+          inStockGrams: item.inStockGrams,
+          productionDate: item.productionDate,
+        });
+      });
+    });
+
+    // ✅ Convert object to array for response
+    const stockSummary = Object.values(totalStockMap);
+
+    return res.status(200).json({
+      message: "Stock fetched successfully",
+      totalItems: stockSummary.length,
+      stock: stockSummary,
+    });
   } catch (error) {
-    console.error('Error fetching stock:', error);
-    return res.status(500).json({ message: 'Error fetching stock.' });
+    console.error("Error fetching stock:", error);
+    return res.status(500).json({ message: "Error fetching stock.", error });
   }
 });
+
 
 module.exports = router;

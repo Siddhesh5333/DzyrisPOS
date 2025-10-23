@@ -90,45 +90,50 @@ const CartProvider = ({ children }) => {
   };
 
   const addToCart = (item) => {
-    console.log("Trying to add item to cart:", item);
+  console.log("Trying to add item to cart:", item);
 
-    setCart((prev) => {
-      // Only one restaurant allowed in 'purchase' priceType
-      if (priceType === "purchase") {
-        const existingRestaurantId = prev.length > 0 ? prev[0].restaurantId : null;
-        if (existingRestaurantId && existingRestaurantId !== item.restaurantId) {
-          alert("You can only add items from one restaurant in purchase mode.");
-          return prev;
-        }
+  setCart((prev) => {
+    // Only one restaurant allowed in 'purchase' priceType
+    if (priceType === "purchase") {
+      const existingRestaurantId = prev.length > 0 ? prev[0].restaurantId : null;
+      if (existingRestaurantId && existingRestaurantId !== item.restaurantId) {
+        alert("You can only add items from one restaurant in purchase mode.");
+        return prev;
       }
+    }
 
-      const existingIndex = prev.findIndex((i) => i.id === item.id);
+    // ✅ Check by id + packetSize (or default if undefined)
+    const existingIndex = prev.findIndex((i) => i.cartKey === `${item.id}-${item.packetSize || "default"}`);
 
-      if (existingIndex !== -1) {
-        const updated = [...prev];
-        updated[existingIndex] = {
-          ...updated[existingIndex],
-          quantity: item.quantity,
-          totalPrice: item.price * item.quantity,
-        };
-        console.log("Updated existing item:", updated[existingIndex]);
-        return updated;
-      }
-
-      const newItem = {
-        ...item,
-        originalPrice: item.originalPrice || item.price,
+    if (existingIndex !== -1) {
+      const updated = [...prev];
+      updated[existingIndex] = {
+        ...updated[existingIndex],
+        quantity: item.quantity,
         totalPrice: item.price * item.quantity,
       };
-      console.log("Adding new item:", newItem);
-      return [...prev, newItem];
-    });
-  };
+      console.log("Updated existing item:", updated[existingIndex]);
+      return updated;
+    }
 
-  const removeFromCart = (itemId) => {
-    console.log("Removing item with id:", itemId);
-    setCart((prev) => prev.filter((item) => item.id !== itemId));
-  };
+    const newItem = {
+        ...item,
+  name: item.packetSize ? `${item.name} (${item.packetSize})` : item.name,
+  cartKey: `${item.id}-${item.packetSize || "default"}`, // ✅ unique identifier
+  originalPrice: item.originalPrice || item.price,
+  totalPrice: item.price * item.quantity,
+    };
+    console.log("Adding new item:", newItem);
+    return [...prev, newItem];
+  });
+};
+
+
+  const removeFromCart = (cartKey) => {
+  setCart((prev) => prev.filter((i) => i.cartKey !== cartKey));
+};
+
+
 
   const clearCart = () => {
     if (vendorId) {

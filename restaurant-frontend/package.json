@@ -17,7 +17,9 @@
     "antd": "^5.24.3",
     "axios": "^1.7.9",
     "bootstrap": "^5.3.7",
+    "canvas-confetti": "^1.9.3",
     "cra-template": "1.2.0",
+    "fireworks-js": "^2.10.8",
     "jspdf": "^3.0.0",
     "lucide-react": "^0.511.0",
     "mdb-react-ui-kit": "^9.0.0",
@@ -29,7 +31,9 @@
     "react-responsive-carousel": "^3.2.23",
     "react-router-dom": "^7.0.2",
     "react-scripts": "^5.0.1",
+    "react-tsparticles": "^2.9.3",
     "restaurant": "file:",
+    "tsparticles": "^2.9.3",
     "web-vitals": "^4.2.4"
   },
   "scripts": {

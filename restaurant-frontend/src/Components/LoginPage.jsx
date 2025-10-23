@@ -62,7 +62,7 @@ if (vendor || user.role === "vendorSale") {
     <div className="login-container">
       <div className="login-card">
         <h2 className="login-heading">Welcome Back!</h2>
-        <p className="login-subheading">Please sign in to your account</p>
+        <p className="login-subheading">Please Log in to your account</p>
         <form className="login-form" onSubmit={handleLogin}>
           <div className="form-field">
             <label htmlFor="username" className="form-label">

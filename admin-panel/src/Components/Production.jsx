@@ -208,25 +208,41 @@ const Production = () => {
       >
         <h4 style={{ fontSize: "15px", marginBottom: "8px" }}>Menu Items & Quantities</h4>
         {entry.quantities && typeof entry.quantities === "object" ? (
-          <table style={{ width: "80%" , textAlign:"center", borderCollapse: "collapse", fontSize: "13px"}}>
-            <thead>
-              <tr>
-                <th style={{ border: "1px solid #ccc", padding: "4px" }}>Item</th>
-                <th style={{ border: "1px solid #ccc", padding: "4px" }}>Quantity (Kg)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(entry.quantities).map(([itemName, quantity]) => (
-                <tr key={itemName}>
-                  <td style={{ border: "1px solid #ccc", padding: "4px" }}>{itemName}</td>
-                  <td style={{ border: "1px solid #ccc", padding: "4px" }}>{quantity}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p style={{ fontSize: "12px" }}>No quantities found.</p>
-        )}
+  <table
+    style={{
+      width: "90%",
+      marginTop: "10px",
+      textAlign: "center",
+      borderCollapse: "collapse",
+      fontSize: "13px",
+    }}
+  >
+    <thead>
+      <tr>
+        <th style={{ border: "1px solid #ccc", padding: "6px" }}>Item</th>
+        <th style={{ border: "1px solid #ccc", padding: "6px" }}>1 kg Qty</th>
+        <th style={{ border: "1px solid #ccc", padding: "6px" }}>500 gm Qty</th>
+      </tr>
+    </thead>
+    <tbody>
+      {Object.entries(entry.quantities).map(([itemName, quantity]) => (
+        <tr key={itemName}>
+          <td style={{ border: "1px solid #ccc", padding: "6px" }}>{itemName}</td>
+          <td style={{ border: "1px solid #ccc", padding: "6px" }}>
+            {quantity["1 kg"] ?? 0}
+          </td>
+          <td style={{ border: "1px solid #ccc", padding: "6px" }}>
+            {quantity["500 gm"] ?? 0}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+) : (
+  <p style={{ fontSize: "12px" }}>No quantities found.</p>
+)}
+
+
       </Panel>
     ))
   ) : (
@@ -250,26 +266,59 @@ const Production = () => {
   style={{ marginBottom: "10px", width: "100%" }}
   prefix={<SearchOutlined style={{ color: "rgba(0,0,0,0.45)" }} />}
 />
-
-          <List
+<List
   bordered
   dataSource={filteredMenuItems}
   renderItem={(item) => (
     <List.Item
       key={item._id}
-      style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: "10px",
+      }}
     >
-      <span>{item.name}</span>
-      <InputNumber
-        min={1}
-        placeholder="Quantity in kgs"
-        value={quantities[item._id] || ''}  // ✅ This is key
-        onChange={(value) => handleQuantityChange(item._id, value)}
-        style={{ width: "200px" }}
-      />
+      <span style={{ flex: "1 1 200px" }}>{item.name}</span>
+
+      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+        <div>
+          <span style={{ fontWeight: 500, marginRight: 6 }}>1 kg:</span>
+          <InputNumber
+            min={0}
+            placeholder="Qty"
+            value={quantities[item._id]?.kg || ''}
+            onChange={(value) =>
+              setQuantities((prev) => ({
+                ...prev,
+                [item._id]: { ...prev[item._id], kg: value },
+              }))
+            }
+            style={{ width: 100 }}
+          />
+        </div>
+
+        <div>
+          <span style={{ fontWeight: 500, marginRight: 6 }}>500 gm:</span>
+          <InputNumber
+            min={0}
+            placeholder="Qty"
+            value={quantities[item._id]?.gm500 || ''}
+            onChange={(value) =>
+              setQuantities((prev) => ({
+                ...prev,
+                [item._id]: { ...prev[item._id], gm500: value },
+              }))
+            }
+            style={{ width: 100 }}
+          />
+        </div>
+      </div>
     </List.Item>
   )}
 />
+
 
 
           <Button type="primary" htmlType="submit">Add Production</Button>

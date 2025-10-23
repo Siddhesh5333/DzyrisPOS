@@ -15,7 +15,8 @@ import Header from "./Header";
 import Footer from "./Footer";
 import moment from "moment";
 import { baseURL } from "./api";
-import BillBreakdown from "./BillBreakdown"; // ✅ Import breakdown modal
+import BillBreakdown from "./BillBreakdown";
+import BillBreakdownOrder from "./BillBreakdownOrder";
 
 const trackingSteps = [
   { label: "Booked",     status: "booked",     icon: "fas fa-cart-plus" },
@@ -266,15 +267,19 @@ const SaleOrder = () => {
                     </div>
 
                     <div className="order-summary-right" style={{ textAlign: "right" }}>
-                      <h3 style={{ color: heading }}>Ex‑Factory Total: ₹{total.toFixed(2)}</h3>
-                      <button
-                        className="small-btn"
-                        onClick={() => setBreakdownOpenFor(orderNumber)}
-                        style={{ marginTop: 8 }}
-                      >
-                        View Breakdown
-                      </button>
-                    </div>
+  <h3 style={{ color: heading }}>
+  Ex‑Factory Total: ₹{Number(order.total || 0).toFixed(2)}
+</h3>
+
+  <button
+    className="small-btn"
+    onClick={() => setBreakdownOpenFor(orderNumber)} // ✅ open modal here
+    style={{ marginTop: 8 }}
+  >
+    View Breakdown
+  </button>
+</div>
+
                   </div>
                 </AccordionDetails>
 
@@ -448,16 +453,16 @@ const SaleOrder = () => {
       )}
 
       {/* ✅ Shared Bill Breakdown modal */}
-      <BillBreakdown
+      <BillBreakdownOrder
         open={Boolean(breakdownOpenFor)}
         onClose={() => setBreakdownOpenFor(null)}
-        cart={
+        order={
           breakdownOpenFor
-            ? orders.find((o) => o.orderNumber === breakdownOpenFor)?.cart || []
-            : []
+            ? orders.find((o) => o.orderNumber === breakdownOpenFor)
+            : null
         }
-        discountAmount={0}
       />
+
 
       <Footer />
     </div>

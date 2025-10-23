@@ -24,7 +24,20 @@ router.use('/uploads', express.static(path.join(__dirname, '../../uploads'))); /
 // Add Menu Item
 router.post('/addMenuItem', upload.single('img'), async (req, res) => {
   try {
-    const { restaurantId, name, price, type, subType, description, addOns, active } = req.body;
+    const {
+      restaurantId,
+      name,
+      price,          // (keeping for backward compatibility)
+      price500gm,
+      price250gm,
+      type,
+      subType,
+      description,
+      addOns,
+      active,
+      restricted,
+      new: isNew
+    } = req.body;
 
     if (!req.file) {
       return res.status(400).json({ error: 'No image uploaded' });
@@ -32,7 +45,7 @@ router.post('/addMenuItem', upload.single('img'), async (req, res) => {
 
     const imgPath = `/uploads/${req.file.filename}`;
 
-    // Parse addOns to an array if it's not already an array
+    // Parse addOns properly
     let parsedAddOns = [];
     if (addOns) {
       try {
@@ -48,13 +61,17 @@ router.post('/addMenuItem', upload.single('img'), async (req, res) => {
     const newMenuItem = new MenuItem({
       restaurantId,
       name,
-      price,
+      price1kg: price || 0,      // ✅ main 1kg price
+      price500gm: price500gm || 0,
+      price250gm: price250gm || 0,
       type,
       subType,
       description,
       imgPath,
       addOns: parsedAddOns,
-      active: active === 'true' || active === true, // Ensure boolean conversion
+      active: active === 'true' || active === true,
+      restricted: restricted === 'true' || restricted === true,
+      new: isNew === 'true' || isNew === true,
     });
 
     await newMenuItem.save();
@@ -63,6 +80,7 @@ router.post('/addMenuItem', upload.single('img'), async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
 
 
 

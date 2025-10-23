@@ -14,6 +14,9 @@ import RefundPolicy from "./Components/RefundPolicy";
 import TermsAndConditions from "./Components/TermsConditions";
 import About from "./Components/About";
 import Dzyris from "./Components/Dzyris";
+import FireworksBackground from "./FireworksBackground"
+import DiwaliFireworks from "./DiwaliFireworks";
+
 // GuestHandler component
 const GuestHandler = ({ children }) => {
   const location = useLocation();
@@ -36,7 +39,10 @@ const GuestHandler = ({ children }) => {
 
 const App = () => {
   return (
+    
     <GuestHandler>
+       <FireworksBackground />
+       <DiwaliFireworks />
       <Routes>
         <Route path="/" element={<Dzyris />} />
         <Route path="/login" element={<LoginPage />} />
