@@ -2,3 +2,5 @@ node_modules
 img
 uploads
 public
+.env
+admin-backend/.env
