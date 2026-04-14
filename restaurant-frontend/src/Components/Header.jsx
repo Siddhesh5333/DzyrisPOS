@@ -84,6 +84,10 @@ const Header = ({ priceType }) => {
     navigate("/about");
     setIsDropdownOpen(false);
   };
+    const handleContactClick = () => {
+    navigate("/contact");
+    setIsDropdownOpen(false);
+  };
   const handleTermsClick = () => {
     navigate("/terms-conditions");
     setIsDropdownOpen(false);
@@ -142,7 +146,7 @@ const Header = ({ priceType }) => {
             onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           >
             {userRole === "guest" || !isLoggedIn
-              ? "👋 Welcome! please login/signup to place order"
+              ? ""
               : username && userId && !vendorName
               ? `👤 Hello, ${username}`
               : !username && vendorName
@@ -158,6 +162,9 @@ const Header = ({ priceType }) => {
               </button>
               <button className="btn" onClick={handleAboutClick}>
                 <i className="fas fa-info-circle"></i> About
+              </button>
+                            <button className="btn" onClick={handleContactClick}>
+                <i className="fas fa-phone"></i> Distributor Contact
               </button>
               <button className="btn" onClick={handleRefundClick}>
                 <i className="fas fa-undo-alt"></i> Return Policy
@@ -188,6 +195,18 @@ const Header = ({ priceType }) => {
             </>
           ) : (
             <>
+            <button className="btn" onClick={handleAboutClick}>
+                <i className="fas fa-info-circle"></i> About
+              </button>
+              <button className="btn" onClick={handleContactClick}>
+                <i className="fas fa-phone"></i> Distributor Contact
+              </button>
+              <button className="btn" onClick={handleRefundClick}>
+                <i className="fas fa-undo-alt"></i> Return Policy
+              </button>
+              <button className="btn" onClick={handleTermsClick}>
+                <i className="fas fa-file-contract"></i> Terms & Conditions
+              </button>
               <button className="btn login-btn" onClick={handleLogin}>
                 <i className="fas fa-sign-in-alt"></i> Login
               </button>
@@ -211,19 +230,62 @@ const Header = ({ priceType }) => {
       </div>
 
       {/* Mobile Menu */}
-      {isMobileMenuOpen && isLoggedIn && (
-        <div className="mobile-menu">
-          <ul>
-            <li onClick={handleMenu}><i className="fas fa-home"></i> Home</li>
-            <li onClick={handleProfileClick}><i className="fas fa-user"></i> Profile</li>
-            <li onClick={handleAboutClick}><i className="fas fa-info-circle"></i> About</li>
-            <li onClick={handleRefundClick}><i className="fas fa-undo-alt"></i> Return Policy</li>
-            <li onClick={handleTermsClick}><i className="fas fa-file-contract"></i> Terms & Conditions</li>
-            <li onClick={handleOrdersClick}><i className="fas fa-tags"></i> Orders</li> 
-             <li onClick={handleLogin}><i className="fas fa-sign-out-alt"></i> Logout</li>
-          </ul>
-        </div>
+{isMobileMenuOpen && (
+  <div className="mobile-menu">
+    <ul>
+      {isLoggedIn ? (
+        <>
+          <li onClick={handleMenu}>
+            <i className="fas fa-home"></i> Home
+          </li>
+
+          <li onClick={handleProfileClick}>
+            <i className="fas fa-user"></i> Profile
+          </li>
+
+          <li onClick={handleAboutClick}>
+            <i className="fas fa-info-circle"></i> About
+          </li>
+
+          <li onClick={handleRefundClick}>
+            <i className="fas fa-undo-alt"></i> Return Policy
+          </li>
+
+          <li onClick={handleTermsClick}>
+            <i className="fas fa-file-contract"></i> Terms & Conditions
+          </li>
+
+          <li onClick={handleOrdersClick}>
+            <i className="fas fa-tags"></i> Orders
+          </li>
+
+          <li onClick={handleLogin}>
+            <i className="fas fa-sign-out-alt"></i> Logout
+          </li>
+        </>
+      ) : (
+        <>
+          <li onClick={handleAboutClick}>
+            <i className="fas fa-info-circle"></i> About
+          </li>
+
+          <li onClick={handleContactClick}>
+            <i className="fas fa-phone"></i> Distributor Contact
+          </li>
+
+          <li onClick={handleRefundClick}>
+            <i className="fas fa-undo-alt"></i> Return Policy
+          </li>
+
+          <li onClick={handleTermsClick}>
+            <i className="fas fa-file-contract"></i> Terms & Conditions
+          </li>
+        </>
       )}
+    </ul>
+  </div>
+)}
+
 
       {/* Cart Modal */}
       {isCartModalOpen && <CartModal closeModal={toggleCartModal} />}

@@ -75,61 +75,66 @@ const ViewMenu = () => {
   };
 
   /* ────────────────────────────────────────── edit flow */
-  const handleEdit = (item) => {
-    setEditingItem(item);
+ const handleEdit = (item) => {
+  setEditingItem(item);
+
+  if (item.customUnits?.length) {
+    // custom unit pricing
     form.setFieldsValue({
       name: item.name,
-      price: item.price,
       description: item.description,
       active: item.active,
     });
-    setAddOns(item.addOns || []);
-    setFileList(
-      item.imgPath
-        ? [
-            {
-              uid: "-1",
-              name: "image.png",
-              status: "done",
-              url: `${baseURL}/${item.imgPath}`,
-            },
-          ]
-        : []
-    );
-  };
+  } else {
+    // normal pricing
+    form.setFieldsValue({
+      name: item.name,
+      price1kg: item.price1kg,
+      price500gm: item.price500gm,
+      description: item.description,
+      active: item.active,
+    });
+  }
 
-  const handleSubmitEdit = async (values) => {
-    const fd = new FormData();
-    fd.append("name", values.name);
-    fd.append("price", values.price);
-    fd.append("description", values.description);
-    fd.append("active", values.active);
-    fd.append("addOns", JSON.stringify(addOns));
-    if (fileList[0]?.originFileObj) fd.append("img", fileList[0].originFileObj);
+  setAddOns(item.addOns || []);
+  setFileList(
+    item.imgPath
+      ? [{
+          uid: "-1",
+          name: "image.png",
+          status: "done",
+          url: `${baseURL}/${item.imgPath}`,
+        }]
+      : []
+  );
+};
 
-    try {
-      const { data } = await axios.put(
-        `/updateMenuItem/${editingItem._id}`,
-        fd,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
 
-      message.success("Menu item updated");
-      const imgPath = data.imgPath || editingItem.imgPath;
-      setMenuItems((prev) =>
-        prev.map((i) =>
-          i._id === editingItem._id ? { ...i, ...values, addOns, imgPath } : i
-        )
-      );
-      setEditingItem(null);
-      form.resetFields();
-      setFileList([]);
-      setAddOns([]);
-    } catch (err) {
-      console.error(err);
-      message.error("Update failed");
-    }
-  };
+ const handleSubmitEdit = async (values) => {
+  const fd = new FormData();
+
+  fd.append("name", values.name);
+  fd.append("description", values.description);
+  fd.append("active", values.active);
+  fd.append("addOns", JSON.stringify(addOns));
+
+  if (hasCustomUnits) {
+    fd.append("customUnits", JSON.stringify(editingItem.customUnits));
+  } else {
+    if (values.price500gm != null) fd.append("price500gm", values.price500gm);
+    fd.append("price1kg", values.price1kg);
+  }
+
+  if (fileList[0]?.originFileObj) {
+    fd.append("img", fileList[0].originFileObj);
+  }
+
+  await axios.put(`/updateMenuItem/${editingItem._id}`, fd, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+  message.success("Menu item updated");
+};
 
   const handleDeleteMenuItem = async (id) => {
     try {
@@ -141,6 +146,8 @@ const ViewMenu = () => {
       message.error("Delete failed");
     }
   };
+const hasCustomUnits =
+  editingItem && Array.isArray(editingItem.customUnits) && editingItem.customUnits.length > 0;
 
   /* ────────────────────────────────────────── render */
   return (
@@ -191,49 +198,86 @@ const ViewMenu = () => {
 
           {menuItems.length ? (
             <Table
-              dataSource={menuItems.map((m, i) => ({ ...m, key: i }))}
-              pagination={false}
-              columns={[
-                {
-                  title: "Image",
-                  dataIndex: "imgPath",
-                  render: (p) => (
-                    <img
-                      src={`${baseURL}/${p}`}
-                      alt="item"
-                      style={{ width: 50, height: 50, objectFit: "cover" }}
-                    />
-                  ),
-                },
-                { title: "Item", dataIndex: "name" },
-                { title: "Price", dataIndex: "price" },
-                { title: "Description", dataIndex: "description" },
-                {
-                  title: "Status",
-                  dataIndex: "active",
-                  render: (a) => (
-                    <span style={{ color: a ? "green" : "red" }}>
-                      {a ? "Active" : "Inactive"}
-                    </span>
-                  ),
-                },
-                {
-                  title: "Action",
-                  render: (_, rec) => (
-                    <div style={{ display: "inline-flex", gap: 10 }}>
-                      <Button onClick={() => handleEdit(rec)}>Edit</Button>
-                      <Popconfirm
-                        title="Delete this item?"
-                        onConfirm={() => handleDeleteMenuItem(rec._id)}
-                      >
-                        {/* <Button danger>Delete</Button> */}
-                      </Popconfirm>
-                      
-                    </div>
-                  ),
-                },
-              ]}
-            />
+  dataSource={menuItems.map((m, i) => ({ ...m, key: i }))}
+  pagination={false}
+  columns={[
+    {
+      title: "Image",
+      dataIndex: "imgPath",
+      render: (p) => (
+        <img
+          src={`${baseURL}/${p}`}
+          alt="item"
+          style={{ width: 50, height: 50, objectFit: "cover" }}
+        />
+      ),
+    },
+    { title: "Item", dataIndex: "name" },
+
+    {
+  title: "Price 500gm",
+  render: (_, record) =>
+    record.customUnits?.length > 0 ? (
+      <span style={{ color: "#999" }}>—</span>
+    ) : record.price500gm > 0 ? (
+      `₹${record.price500gm}`
+    ) : (
+      <span style={{ color: "#999" }}>—</span>
+    ),
+},
+
+{
+  title: "Price 1kg",
+  render: (_, record) =>
+    record.customUnits?.length > 0 ? (
+      <span style={{ color: "#999" }}>—</span>
+    ) : record.price1kg > 0 ? (
+      `₹${record.price1kg}`
+    ) : (
+      <span style={{ color: "#999" }}>—</span>
+    ),
+},
+
+{
+  title: "Custom Price",
+  render: (_, record) =>
+    record.customUnits?.length > 0 ? (
+      <span style={{  color: "#000000ff" }}>
+        ₹{record.customUnits[0].price}
+      </span>
+    ) : (
+      <span style={{ color: "#999" }}>—</span>
+    ),
+},
+
+
+    { title: "Description", dataIndex: "description" },
+
+    {
+      title: "Status",
+      dataIndex: "active",
+      render: (a) => (
+        <span style={{ color: a ? "green" : "red" }}>
+          {a ? "Active" : "Inactive"}
+        </span>
+      ),
+    },
+
+    {
+      title: "Action",
+      render: (_, rec) => (
+        <div style={{ display: "inline-flex", gap: 10 }}>
+          <Button onClick={() => handleEdit(rec)}>Edit</Button>
+          <Popconfirm
+            title="Delete this item?"
+            onConfirm={() => handleDeleteMenuItem(rec._id)}
+          />
+        </div>
+      ),
+    },
+  ]}
+/>
+
           ) : (
             <p>No menu available.</p>
           )}
@@ -268,13 +312,51 @@ const ViewMenu = () => {
           >
             <Input />
           </Form.Item>
-          <Form.Item
-            name="price"
-            label="Price"
-            rules={[{ required: true, message: "Enter price" }]}
-          >
-            <InputNumber style={{ width: "100%" }} min={0} />
-          </Form.Item>
+{/* ───── PRICING SECTION ───── */}
+{hasCustomUnits ? (
+  <>
+    <h4>Custom Unit Pricing</h4>
+
+    {editingItem.customUnits.map((cu, idx) => (
+      <Form.Item
+        key={cu._id}
+        label={`${cu.qty} ${cu.unit}`}
+      >
+        <InputNumber
+          style={{ width: "100%" }}
+          min={0}
+          defaultValue={cu.price}
+          onChange={(val) => {
+            setEditingItem((prev) => {
+              const updated = [...prev.customUnits];
+              updated[idx] = { ...updated[idx], price: val };
+              return { ...prev, customUnits: updated };
+            });
+          }}
+        />
+      </Form.Item>
+    ))}
+  </>
+) : (
+  <>
+    <Form.Item
+      name="price500gm"
+      label="Price (500 gm)"
+    >
+      <InputNumber style={{ width: "100%" }} min={0} />
+    </Form.Item>
+
+    <Form.Item
+      name="price1kg"
+      label="Price (1 Kg)"
+      rules={[{ required: true }]}
+    >
+      <InputNumber style={{ width: "100%" }} min={0} />
+    </Form.Item>
+  </>
+)}
+
+
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={3} />
           </Form.Item>

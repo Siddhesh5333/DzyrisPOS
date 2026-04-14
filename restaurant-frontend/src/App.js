@@ -13,9 +13,8 @@ import Footer from "./Components/Footer";
 import RefundPolicy from "./Components/RefundPolicy";
 import TermsAndConditions from "./Components/TermsConditions";
 import About from "./Components/About";
+import Contact from "./Components/Contact";
 import Dzyris from "./Components/Dzyris";
-import FireworksBackground from "./FireworksBackground"
-import DiwaliFireworks from "./DiwaliFireworks";
 
 // GuestHandler component
 const GuestHandler = ({ children }) => {
@@ -41,8 +40,6 @@ const App = () => {
   return (
     
     <GuestHandler>
-       <FireworksBackground />
-       <DiwaliFireworks />
       <Routes>
         <Route path="/" element={<Dzyris />} />
         <Route path="/login" element={<LoginPage />} />
@@ -57,6 +54,7 @@ const App = () => {
         <Route path="/refund-policy" element={<RefundPolicy />} />
         <Route path="/terms-conditions" element={<TermsAndConditions/>} />
         <Route path="/about" element={<About/>} />
+        <Route path="/contact" element={<Contact/>}/>
       </Routes>
     </GuestHandler>
     

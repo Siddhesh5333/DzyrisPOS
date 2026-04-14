@@ -7,6 +7,7 @@ import bg2 from "../img/ZINGER.png";
 import Header from "./Header";
 // Extracted MenuItem component for better reusability
 // Make sure to add 'onImageClick' to the destructuring of props here
+
 function MenuItem({ image, name, price, description, quantity, orderLink, onImageClick }) {
     return (
         <div className="col-lg-6">
@@ -36,6 +37,19 @@ function MenuItem({ image, name, price, description, quantity, orderLink, onImag
             </div>
         </div>
     );
+}
+
+let isConnecting = false;
+
+async function connectWallet() {
+  if (isConnecting) return;
+  isConnecting = true;
+
+  try {
+    await window.ethereum.request({ method: 'eth_requestAccounts' });
+  } finally {
+    isConnecting = false;
+  }
 }
 
 // ImageModal Component (defined directly within Dzyris.js)
@@ -91,7 +105,7 @@ function Dzyris() {
             price: 'MRP ₹ 320/-',
             description: 'Crispy potato patties seasoned with the perfect blend of spices. A beloved Indian snack that never fails to delight!',
             quantity: '1 Kg (Approx. 17 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Cheese Corn nuggets.png',
@@ -99,7 +113,7 @@ function Dzyris() {
             price: 'MRP ₹ 690/-',
             description: "Golden nuggets filled with sweet corn and melted cheese-a vegetarian delight that's irresistible!",
             quantity: '1 Kg (Approx. 40 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Paneer patty.png',
@@ -107,7 +121,7 @@ function Dzyris() {
             price: 'MRP ₹ 495/-',
             description: 'Soft, spongy paneer patty bursting with flavors. Ideal for a delicious vegetarian burger or a protein-packed meal!',
             quantity: '1 Kg (Approx. 14 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Corn Cheese patty.png',
@@ -115,7 +129,7 @@ function Dzyris() {
             price: 'MRP ₹ 750/-',
             description: 'Creamy mix of corn and cheese, shaped into a patty and lightly fried-an indulgent treat for cheese enthusiasts!',
             quantity: '1 Kg (Approx. 15 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'VEg Nuggets.png',
@@ -123,7 +137,7 @@ function Dzyris() {
             price: 'MRP ₹ 450/-',
             description: 'Crispy and delicious vegetable nuggets-a healthy and tasty alternative for vegetarians. Perfect for snacking or salads!',
             quantity: '1 Kg (Approx. 40 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Crispy Vegg patty.png',
@@ -131,7 +145,7 @@ function Dzyris() {
             price: 'MRP ₹ 400/-',
             description: 'A medley of vegetables fried until crispy-ideal for veggie burgers or quick snack. A delicious way to add veggies to your diet!',
             quantity: '1 Kg (Approx. 15 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Alootikki.jpg',
@@ -139,7 +153,7 @@ function Dzyris() {
             price: 'MRP ₹ 300/-',
             description: 'A bold and spicy fusion for those who love a little heat in their meals-experience the thrill of fiery flavours!',
             quantity: '1 Kg (Approx. 20 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Harabhara kabab patty.png',
@@ -147,7 +161,7 @@ function Dzyris() {
             price: 'MRP ₹ 475/-',
             description: 'A nutritious and flavorful patty made with spinach, peas, and spices-a healthy option for vegetarian burgers!',
             quantity: '1 Kg (Approx. 15 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Lebanese falal.png',
@@ -155,7 +169,7 @@ function Dzyris() {
             price: 'MRP ₹ 475/-',
             description: 'An extra-large treat for those extra-large cravings-enjoy the rich, satisfying flavor of this unique chickpeas creations!',
             quantity: '1 Kg (Approx. 17 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'french fries.png',
@@ -163,7 +177,7 @@ function Dzyris() {
             price: 'MRP ₹ 650/-',
             description: 'An extra-large treat for those extra-large cravings-enjoy the rich, satisfying flavor of this unique chickpeas creations!',
             quantity: '2.5 Kg',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'malabar.png',
@@ -171,7 +185,7 @@ function Dzyris() {
             price: 'MRP ₹ 250/-',
             description: 'Layered to perfection and irresistibly flaky—Malabar Paratha is a buttery, golden delight that melts in your mouth and pairs perfectly with every curry craving!',
             quantity: '5 Per pack',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'pizza.png',
@@ -179,7 +193,7 @@ function Dzyris() {
             price: 'MRP ₹ 200/-',
             description: 'Oozing with molten cheese and baked to golden perfection—our Cheese Pizza is a mouthwatering classic that satisfies every slice of your craving!',
             quantity: '6 Inch',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
     ];
 
@@ -191,7 +205,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "Crispy, bite-sized pieces of tender chicken seasoned to perfection perfect for any time of the day or on-the-go snacking!",
             "weight_and_pieces": "1 Kg (Approx. 125 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Crispy Chicken Fillet.png",
@@ -199,7 +213,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "Juicy chicken fillets in a crunchy coating-ideal for a quick meal or adding to burgers for a satisfying treat.",
             "weight_and_pieces": "1 Kg (Approx. 14 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Chicken Strips.png",
@@ -207,7 +221,7 @@ function Dzyris() {
             "mrp": "₹ 900/-",
             "description": "Succulent chicken breast strips, lightly breaded and fried to a golden crisp-ideal for dipping or as a main dish!",
             "weight_and_pieces": "1 Kg (Approx. 29 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Chicken wings.png",
@@ -215,7 +229,7 @@ function Dzyris() {
             "mrp": "₹ 950/-",
             "description": "Marinated in our secret blend of spices and cooked to crispy perfection-a guaranteed hit at any gathering!",
             "weight_and_pieces": "1 Kg (Approx. 29 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Super Duper duper.png",
@@ -223,7 +237,7 @@ function Dzyris() {
             "mrp": "₹ 600/-",
             "description": "An extra-large treat for those big cravings-satisfy your hunger with the rich flavor of this unique chicken creation!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Kabab patty.png",
@@ -231,7 +245,7 @@ function Dzyris() {
             "mrp": "₹ 690/-",
             "description": "Savory and spiced to perfection, our chicken kabab patties are versatile and perfect for elevating any meal!",
             "weight_and_pieces": "1 Kg (Approx. 15 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Chicken nuggets.png",
@@ -239,7 +253,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Classic crispy nuggets that are loved by all ages-perfect for kid's meals or quick snacks!",
             "weight_and_pieces": "1 Kg (Approx. 40 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Malai Roll _ malai kabab.png",
@@ -247,7 +261,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "Creamy and aromatic chicken rolls infused with exquisite spices-a delightful burst of flavor in every bite!",
             "weight_and_pieces": "1 Kg (Approx. 33 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Chicken Cheese Nuggets.png",
@@ -255,7 +269,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "Classic nuggets with gooey cheese centers-an indulgent snack that's hard to resist",
             "weight_and_pieces": "1 Kg (Approx. 33 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Malai Tikka.png",
@@ -263,7 +277,7 @@ function Dzyris() {
             "mrp": "₹ 1050/-",
             "description": "Tender chunks of chicken marinated in a creamy blend of spices and grilled to perfection experience culinary excellence!",
             "weight_and_pieces": "1 Kg (Approx. 29 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Tandoori Chicken Fillet.png",
@@ -271,7 +285,7 @@ function Dzyris() {
             "mrp": "₹ 1000/-",
             "description": "Flavored with authentic tandoori spices and grilled to perfection experience the taste of traditional tandoori!",
             "weight_and_pieces": "1 Kg (Approx. 14 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "cheese balls.png",
@@ -279,7 +293,7 @@ function Dzyris() {
             "mrp": "₹ 945/-",
             "description": "Chicken cheese balls are crispy, golden bites filled with seasoned chicken and gooey melted cheese.",
             "weight_and_pieces": "1 Kg (Approx. 33 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "Donut-f25936f-sabroso.png",
@@ -287,7 +301,7 @@ function Dzyris() {
             "mrp": "₹ 790/-",
             "description": "Chicken donuts are crispy, ring-shaped snacks made from seasoned chicken, coated in breadcrumbs, and deep-fried to perfection.",
             "weight_and_pieces": "1 Kg (Approx. 25 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "FINGERS.png",
@@ -295,7 +309,7 @@ function Dzyris() {
             "mrp": "₹ 540/-",
             "description": "Chicken fingers are crispy, breaded strips of tender chicken, fried or baked to golden perfection.",
             "weight_and_pieces": "1 Kg (Approx. 40 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "premium nugets.png",
@@ -303,7 +317,7 @@ function Dzyris() {
             "mrp": "₹ 560/-",
             "description": "Chicken premium nuggets are juicy, high-quality chicken bites coated in a crispy, flavorful breading.",
             "weight_and_pieces": "1 Kg (Approx. 40 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "gola.png",
@@ -311,7 +325,7 @@ function Dzyris() {
             "mrp": "₹ 570/-",
             "description": "Minced chicken, masterfully spiced and shaped into tender Gola Kebabs!",
             "weight_and_pieces": "1 Kg (Approx. 40 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "keema-removebg-preview.png",
@@ -319,7 +333,7 @@ function Dzyris() {
             "mrp": "₹ 500/-",
             "description": "Soft, warm paratha stuffed with spiced minced chicken, creating a savory and satisfying meal.",
             "weight_and_pieces": "5 pcs",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         }
     ];
     // --- New Data for Seekh Kebab Items ---
@@ -330,7 +344,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "Creamy, succulent kebab marinated in a rich blend of cream and aromatic spices. Each bite is a tender, melt-in-your-mouth experience with a luxurious flavor!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "tandoori.jpg",
@@ -338,7 +352,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "vibrant kebab marinated in a rich blend of tandoori spices, delivering a smoky, charred flavor. Grilled to perfection, it offers a juicy, aromatic taste with every bite!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "classic.jpg",
@@ -346,7 +360,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "Classic Seekh is a timeless kebab, seasoned with traditional spices and herbs. Grilled to perfection, it offers a succulent, savory taste with a perfect balance of flavors!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "peri peri.jpg",
@@ -354,7 +368,7 @@ function Dzyris() {
             "mrp": "₹ 850/-",
             "description": "Peri Peri Seekh packs a fiery punch with its zesty, chili-laden marinade. Each bite delivers a vibrant blend of spice and smoky flavor, perfect for heat lovers!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "achari.jpeg",
@@ -362,7 +376,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Achari Seekh is a succulent kebab marinated in tangy pickling spices, grilled to smoky perfection. Each bite offers a delicious blend of traditional flavors and tender meat!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "lucknowi.jpg",
@@ -370,7 +384,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Richly spiced kebab, blending aromatic herbs and tender minced meat. Grilled to perfection, it offers a taste of royal Lucknowi cuisine with every bite!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "malaiseekh.jpg",
@@ -378,7 +392,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Creamy, succulent kebab marinated in a rich blend of cream and aromatic spices. Each bite is a tender, melt-in-your-mouth experience with a luxurious flavor!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "angara.jpeg",
@@ -386,7 +400,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Boasts a unique blend of spices and herbs, creating a tender kebab with an aromatic, savory flavor. Grilled to perfection, it offers a deliciously spicy and robust taste!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "peri peri.jpg",
@@ -394,7 +408,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Peri Peri Seekh packs a fiery punch with its zesty, chili-laden marinade. Each bite delivers a vibrant blend of spice and smoky flavor, perfect for heat lovers!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "black pepper.jpg",
@@ -402,7 +416,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "A bold, peppery kick with each juicy bite. Infused with aromatic spices, it offers a robust and flavorful grilling experience!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "schezwan.jpg",
@@ -410,7 +424,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "A fiery blend of Schezwan spices and herbs, creating a bold, tangy flavor. Grilled to perfection, it delivers a spicy kick with every juicy bite!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "classic.jpg",
@@ -418,7 +432,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Classic Seekh is a timeless kebab, seasoned with traditional spices and herbs. Grilled to perfection, it offers a succulent, savory taste with a perfect balance of flavors!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "tandoori.jpg",
@@ -426,7 +440,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "vibrant kebab marinated in a rich blend of tandoori spices, delivering a smoky, charred flavor. Grilled to perfection, it offers a juicy, aromatic taste with every bite!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "galauti.jpg",
@@ -434,7 +448,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Exceptionally tender kebab, infused with a blend of aromatic spices and herbs. Each bite melts in your mouth, offering a rich, melt-in-your-mouth flavor experience!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "turkish.jpg",
@@ -442,7 +456,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "A blend of aromatic Middle Eastern spices and herbs, creating a uniquely flavorful kebab. Grilled to perfection, it offers a savory taste with a hint of exotic flair!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "harayali.png",
@@ -450,7 +464,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Classic Seekh is a timeless kebab, seasoned with traditional spices and herbs. Grilled to perfection, it offers a succulent, savory taste with a perfect balance of flavors!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             "image": "afghani.png",
@@ -458,7 +472,7 @@ function Dzyris() {
             "mrp": "₹ 650/-",
             "description": "Combines tender minced meat with a rich, aromatic blend of spices and herbs. Grilled to perfection, it offers a subtly sweet and smoky flavor with every bite.!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         }
     ];
 
@@ -469,7 +483,7 @@ function Dzyris() {
             price: 'MRP ₹ 320/-',
             description: 'Crispy potato patties seasoned with the perfect blend of spices. A beloved Indian snack that never fails to delight!',
             quantity: '1 Kg (Approx. 17 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Cheese Corn nuggets.png',
@@ -477,7 +491,7 @@ function Dzyris() {
             price: 'MRP ₹ 690/-',
             description: "Golden nuggets filled with sweet corn and melted cheese-a vegetarian delight that's irresistible!",
             quantity: '1 Kg (Approx. 40 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: 'Paneer patty.png',
@@ -485,7 +499,7 @@ function Dzyris() {
             price: 'MRP ₹ 495/-',
             description: 'Soft, spongy paneer patty bursting with flavors. Ideal for a delicious vegetarian burger or a protein-packed meal!',
             quantity: '1 Kg (Approx. 14 Pcs)',
-            orderLink: 'https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
+            orderLink: 'https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c',
         },
         {
             image: "Malai Roll _ malai kabab.png",
@@ -493,7 +507,7 @@ function Dzyris() {
             mrp: "₹ 850/-",
             description: "Creamy and aromatic chicken rolls infused with exquisite spices-a delightful burst of flavor in every bite!",
             "weight_and_pieces": "1 Kg (Approx. 33 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             image: "Chicken Strips.png",
@@ -501,7 +515,7 @@ function Dzyris() {
             mrp: "₹ 900/-",
             description: "Succulent chicken breast strips, lightly breaded and fried to a golden crisp-ideal for dipping or as a main dish!",
             "weight_and_pieces": "1 Kg (Approx. 29 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             image: "malaiseekh.jpg",
@@ -509,7 +523,7 @@ function Dzyris() {
             mrp: "₹ 850/-",
             description: "Creamy, succulent kebab marinated in a rich blend of cream and aromatic spices. Each bite is a tender, melt-in-your-mouth experience with a luxurious flavor!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             image: "harayali.png",
@@ -517,7 +531,7 @@ function Dzyris() {
             mrp: "₹ 650/-",
             description: "Classic Seekh is a timeless kebab, seasoned with traditional spices and herbs. Grilled to perfection, it offers a succulent, savory taste with a perfect balance of flavors!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         },
         {
             image: "afghani.png",
@@ -525,7 +539,7 @@ function Dzyris() {
             mrp: "₹ 650/-",
             description: "Combines tender minced meat with a rich, aromatic blend of spices and herbs. Grilled to perfection, it offers a subtly sweet and smoky flavor with every bite.!",
             "weight_and_pieces": "1 Kg (Approx. 18 Pcs)",
-            orderLink: "https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+            orderLink: "https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
         }
     ];
 
@@ -566,7 +580,6 @@ function Dzyris() {
                     <div className="carousel-item active" data-bs-interval="2000">
                         <div className="slide-background">
                             {/* Make sure the image path here is correct */}
-                            <img src="your-slide1-background.jpg" alt="Slide 1 Background" className="slide-bg-image" />
                         </div>
                         <div>
                             {/* <img
@@ -581,6 +594,9 @@ function Dzyris() {
                                 <div className="row align-items-center g-5 hero-row-margin">
                                     <div className="col-lg-6 text-center text-lg-start">
                                         <h1 className="display-5 text-white animated slideInLeft">
+                                            Please Login/Register to place order.
+                                        </h1>
+                                        <h1 className="display-5 text-white animated slideInLeft">
                                             Discover the Joy
                                             <br />
                                             of Delicious, Effortless Meals
@@ -590,7 +606,7 @@ function Dzyris() {
                                             <br /> All departments are committed to better food to better sublimate
                                         </p>
                                         <a
-                                            href="https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+                                            href="https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
                                             className="btn btn-primary py-sm-3 px-sm-5 me-3 animated slideInLeft"
                                         >
                                             Order Now
@@ -612,17 +628,33 @@ function Dzyris() {
                             <div className="container my-5 py-5">
                                 <div className="row align-items-center g-5">
                                     <div className="col-lg-6 text-center text-lg-start">
-                                        <h1 className="display-5 seekh-slide-text animated slideInLeft">
-                                            Taste the Best
-                                            <br />
-                                            Seekh Kebabs Unmatched Flavors
-                                        </h1>
-                                        <p className="seekh-slide-text animated slideInLeft mb-4 pb-2">
-                                            Bringing you Exotic and Flavourful Seekh Kebabs.
-                                            <br /> A perfect slide for your meals.
-                                        </p>
+                                        <h1
+  className="display-5 seekh-slide-text animated slideInLeft"
+  style={{
+    color: "white",
+    WebkitTextStroke: "1px black", // adds black border
+    textShadow: "2px 2px 4px rgba(0,0,0,0.6)", // optional for smooth shadow
+  }}
+>
+  Taste the Best
+  <br />
+  Seekh Kebabs Unmatched Flavors
+</h1>
+
+<p
+  className="seekh-slide-text animated slideInLeft mb-4 pb-2"
+  style={{
+    color: "white",
+    WebkitTextStroke: "0.5px black",
+    textShadow: "1px 1px 3px rgba(0,0,0,0.6)",
+  }}
+>
+  Bringing you Exotic and Flavourful Seekh Kebabs.
+  <br /> A perfect slide for your meals.
+</p>
+
                                         <a
-                                            href="https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+                                            href="https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
                                             className="btn btn-primary py-sm-3 px-sm-5 me-3 animated slideInLeft"
                                         >
                                             Order Now
@@ -652,7 +684,7 @@ function Dzyris() {
                                             <br /> A treat for your taste buds.
                                         </p>
                                         <a
-                                            href="https://order.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
+                                            href="https://frozen.dzyris.in/?guest=true&restaurantId=682db56b038ddec1b8527d1c"
                                             className="btn btn-primary py-sm-3 px-sm-5 me-3 animated slideInLeft"
                                         >
                                             Order Now

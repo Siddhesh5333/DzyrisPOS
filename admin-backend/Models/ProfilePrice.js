@@ -1,17 +1,27 @@
 const mongoose = require("mongoose");
 
+const unitSchema = new mongoose.Schema({
+  unit: { type: String, required: true },
+  profile1: { type: Number, default: 0 },
+  profile2: { type: Number, default: 0 },
+  profile3: { type: Number, default: 0 },
+});
+
 const profilePriceSchema = new mongoose.Schema(
   {
-    restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: "Restaurant", required: true, index: true },
-    itemId:       { type: mongoose.Schema.Types.ObjectId, ref: "MenuItem",   required: true, index: true },
-    profile1:     { type: Number, required: true },
-    profile2:     { type: Number, required: true },
-    profile3:     { type: Number, required: true },
+    restaurantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Restaurant",
+      required: true,
+    },
+    itemId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MenuItem",
+      required: true,
+    },
+    units: [unitSchema], // 👈 array of units with prices
   },
   { timestamps: true }
 );
-
-/* ensure one doc per (restaurant,item) */
-profilePriceSchema.index({ restaurantId: 1, itemId: 1 }, { unique: true });
 
 module.exports = mongoose.model("ProfilePrice", profilePriceSchema);

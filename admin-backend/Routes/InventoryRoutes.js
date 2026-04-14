@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const Order = require("../Models/Order");
 const Inventory = require('../Models/Inventory');
 const Restaurant = require('../Models/Restaurant');
-
+const MenuItem = require("../Models/MenuItem");
 const router = express.Router();
 
 // Add or update inventory stock (without vendor ID)
@@ -126,18 +126,51 @@ router.get("/getStock", async (req, res) => {
   }
 
   try {
-    // ✅ Fetch all inventory documents for this restaurant (all batches)
-    const inventories = await Inventory.find({ restaurantId }).populate("stock.menuItemId", "name");
+    const inventories = await Inventory.find({ restaurantId }).lean(); // ✅ Add .lean()
 
     if (!inventories.length) {
       return res.status(404).json({ message: "No stock found for this restaurant." });
     }
 
-    // ✅ Aggregate total stock for each menuItemId
+    const MenuItem = require("../Models/MenuItem"); // adjust path if needed
+    const menuItems = await MenuItem.find({}).lean();
+    const menuMap = {};
+
+    menuItems.forEach((item) => {
+      menuMap[item._id.toString()] = item.name;
+    });
+
     const totalStockMap = {};
 
     inventories.forEach((inventory) => {
-      inventory.stock.forEach((item) => {
+      const stockArray = [];
+
+      if (inventory.quantities) {
+        // ✅ .lean() makes quantities a plain JS object, so entries() works correctly
+        for (const [itemId, unitMap] of Object.entries(inventory.quantities)) {
+          // Skip any non-ObjectId keys just in case
+          if (!itemId.match(/^[a-f\d]{24}$/i)) continue;
+
+          const stock1kg = unitMap["1 kg"] || 0;
+          const stock500gm = unitMap["500 gm"] || 0;
+          const stock5piece = unitMap["5 piece"] || 0;
+
+          stockArray.push({
+            menuItemId: {
+              _id: itemId,
+              name: menuMap[itemId] || "Unknown",
+            },
+            stock1kg,
+            stock500gm,
+            stock5piece,
+            inStockGrams: (stock1kg * 1000) + (stock500gm * 500) + (stock5piece * 5),
+            batch: inventory.batch,
+            productionDate: inventory.lastUpdated,
+          });
+        }
+      }
+
+      stockArray.forEach((item) => {
         const itemId = item.menuItemId._id.toString();
 
         if (!totalStockMap[itemId]) {
@@ -146,28 +179,28 @@ router.get("/getStock", async (req, res) => {
             name: item.menuItemId.name,
             stock1kg: 0,
             stock500gm: 0,
+            stock5piece: 0,
             inStockGrams: 0,
-            batches: [], // 👈 Optional: to show per-batch details
+            batches: [],
           };
         }
 
-        // ✅ Add up totals
         totalStockMap[itemId].stock1kg += item.stock1kg;
         totalStockMap[itemId].stock500gm += item.stock500gm;
+        totalStockMap[itemId].stock5piece += item.stock5piece;
         totalStockMap[itemId].inStockGrams += item.inStockGrams;
 
-        // ✅ Keep batch-wise info
         totalStockMap[itemId].batches.push({
-          batch: item.batch || inventory.batch,
+          batch: item.batch,
           stock1kg: item.stock1kg,
           stock500gm: item.stock500gm,
+          stock5piece: item.stock5piece,
           inStockGrams: item.inStockGrams,
           productionDate: item.productionDate,
         });
       });
     });
 
-    // ✅ Convert object to array for response
     const stockSummary = Object.values(totalStockMap);
 
     return res.status(200).json({
@@ -175,11 +208,11 @@ router.get("/getStock", async (req, res) => {
       totalItems: stockSummary.length,
       stock: stockSummary,
     });
+
   } catch (error) {
     console.error("Error fetching stock:", error);
     return res.status(500).json({ message: "Error fetching stock.", error });
   }
 });
-
 
 module.exports = router;

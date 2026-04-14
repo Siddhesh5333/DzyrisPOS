@@ -1,31 +1,35 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const InventorySchema = new mongoose.Schema({
   vendorId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Vendor',
+    ref: "Vendor",
     required: true,
   },
   restaurantId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Restaurant',
+    ref: "Restaurant",
     required: true,
   },
   batch: {
     type: String,
-    required: true, // each document corresponds to a batch
+    required: true,
   },
-  stock: [
-    {
-      menuItemId: { type: mongoose.Schema.Types.ObjectId, ref: 'MenuItem', required: true },
-      stock1kg: { type: Number, default: 0 },
-      stock500gm: { type: Number, default: 0 },
-      inStockGrams: { type: Number, default: 0 },
-      batch: { type: String },
-      productionDate: { type: Date },
+
+  // 🔥 SAME STRUCTURE AS PRODUCTION
+  quantities: {
+    type: Map,
+    of: {
+      type: Map,
+      of: Number,
     },
-  ],
-  lastUpdated: { type: Date, default: Date.now },
+    default: {},
+  },
+
+  lastUpdated: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
-module.exports = mongoose.model('Inventory', InventorySchema);
+module.exports = mongoose.model("Inventory", InventorySchema);

@@ -1,5 +1,5 @@
 import axios from 'axios';
-export const  baseURL = 'https://dev.digitalexamregistration.com/api'
+export const  baseURL = 'https://frozen-admin.digitalexamregistration.com/api'
 
 const api = axios.create({
   baseURL // Base URL for the backend

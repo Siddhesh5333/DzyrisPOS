@@ -1,21 +1,38 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const ProductionSchema = new mongoose.Schema({
-  date: { type: String, required: true },
+  stock: [
+    {
+      menuItemId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'MenuItem',
+      },
+      quantity: Number
+    }
+  ],
+  date: { type: Date, required: true }, // store as Date not String
   productionid: { type: String, required: true, unique: true },
   batch: { type: String, required: true, unique: true },
-  restaurantId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'Restaurant' },
-  vendorId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'Vendor' },
+  restaurantId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: "Restaurant",
+  },
+  vendorId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: "Vendor",
+  },
 
-  // quantities structure: { itemId: { kg: number, gm500: number } }
+  // quantities: Map<itemId, Map<unitLabel, quantity>>
   quantities: {
     type: Map,
-    of: new mongoose.Schema({
-      kg: { type: Number, default: 0 },
-      gm500: { type: Number, default: 0 },
-    }),
+    of: {
+      type: Map,
+      of: Number,
+    },
     required: true,
   },
 });
 
-module.exports = mongoose.model('Production', ProductionSchema);
+module.exports = mongoose.model("Production", ProductionSchema);

@@ -4,77 +4,110 @@ import axios from "./Services/Api";
 
 const { Option } = Select;
 
+/* ───────────────────────── helpers */
 const allowOnlyNumbers = (e) => {
   if (!/[0-9.]/.test(e.key)) e.preventDefault();
 };
 
-const UNITS = ["1kg", "500gm", "250gm"];
+/* Get valid units for an item */
+const getUnitsForItem = (item) => {
+  // 1️⃣ Custom unit items
+  if (item.customUnits?.length) {
+    return item.customUnits.map((u) => `${u.qty}${u.unit}`);
+  }
+
+  // 2️⃣ Weight based items
+  const units = [];
+  if (item.price1kg > 0) units.push("1kg");
+  if (item.price500gm > 0) units.push("500gm");
+  if (item.price250gm > 0) units.push("250gm");
+
+  // 3️⃣ 🔥 DEFAULT FALLBACK (THIS FIXES CHICKEN WRAP)
+  if (units.length === 0) {
+    units.push("default"); // or "plate" / "pcs"
+  }
+
+  return units;
+};
+
 
 const ProfilePricing = ({ open, onClose, restaurantId, menuItems = [] }) => {
-  const [prices, setPrices] = useState({}); // { itemId: { unit: {p1,p2,p3} } }
+  const [prices, setPrices] = useState({});
   const [loading, setLoading] = useState(false);
-  const [selectedUnit, setSelectedUnit] = useState("1kg");
+  const [rowUnit, setRowUnit] = useState({}); // { itemId: unit }
 
-  /* ────────────────────────────────────────── load data on open */
-    useEffect(() => {
-  const loadPrices = async () => {
-    if (!open || !restaurantId) return;
-    setLoading(true);
+  /* ───────────────────────── load existing prices */
+  useEffect(() => {
+    const loadPrices = async () => {
+      if (!open || !restaurantId) return;
 
-    try {
-      const { data } = await axios.get("/getProfilePrices", {
-        params: { restaurantId },
-      });
-      // API response: [{ itemId, profile1, profile2, profile3 }]
-      const fromDb = {};
-      data.forEach((p) => {
-        if (!fromDb[p.itemId]) fromDb[p.itemId] = {};
-        // treat existing API prices as 1kg
-        fromDb[p.itemId]["1kg"] = {
-          p1: p.profile1 ?? "",
-          p2: p.profile2 ?? "",
-          p3: p.profile3 ?? "",
-        };
-      });
-
-      // ensure every menu item has entries for all units
-      const merged = {};
-      menuItems.forEach((m) => {
-        merged[m._id] = {};
-        UNITS.forEach((u) => {
-          merged[m._id][u] = fromDb[m._id]?.[u] || { p1: "", p2: "", p3: "" };
+      setLoading(true);
+      try {
+        const { data } = await axios.get("/getProfilePrices", {
+          params: { restaurantId },
         });
-      });
 
-      setPrices(merged);
-      setSelectedUnit("1kg");
-    } catch (err) {
-      console.error(err);
-      message.error("Failed to load profile prices.");
-      setPrices({});
-    } finally {
-      setLoading(false);
-    }
-  };
+        const fromDb = {};
+        data.forEach((item) => {
+          fromDb[item.itemId] = {};
+          item.units.forEach((u) => {
+            fromDb[item.itemId][u.unit] = {
+              p1: u.profile1 ?? "",
+              p2: u.profile2 ?? "",
+              p3: u.profile3 ?? "",
+            };
+          });
+        });
 
-  loadPrices();
-}, [open, restaurantId, menuItems]);
+        // Merge with menu items & valid units
+        const merged = {};
+        const unitDefaults = {};
 
+        menuItems.forEach((item) => {
+          const units = getUnitsForItem(item);
+          merged[item._id] = {};
 
-  /* ────────────────────────────────────────── helpers */
-  const update = (id, key, value) =>
+          units.forEach((u) => {
+            merged[item._id][u] =
+              fromDb[item._id]?.[u] || { p1: "", p2: "", p3: "" };
+          });
+
+          // default selected unit per row
+          unitDefaults[item._id] = units[0];
+        });
+
+        setPrices(merged);
+        setRowUnit(unitDefaults);
+      } catch (err) {
+        console.error(err);
+        message.error("Failed to load profile prices.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPrices();
+  }, [open, restaurantId, menuItems]);
+
+  /* ───────────────────────── update price */
+  const update = (itemId, unit, key, value) => {
     setPrices((prev) => ({
       ...prev,
-      [id]: {
-        ...prev[id],
-        [selectedUnit]: { ...prev[id][selectedUnit], [key]: value },
+      [itemId]: {
+        ...prev[itemId],
+        [unit]: {
+          ...prev[itemId]?.[unit],
+          [key]: value,
+        },
       },
     }));
+  };
 
+  /* ───────────────────────── save */
   const save = async () => {
     try {
-      // flatten structure into array for backend
       const payload = [];
+
       Object.entries(prices).forEach(([itemId, units]) => {
         Object.entries(units).forEach(([unit, p]) => {
           payload.push({
@@ -87,8 +120,12 @@ const ProfilePricing = ({ open, onClose, restaurantId, menuItems = [] }) => {
         });
       });
 
-      await axios.post("/saveProfilePrices", { restaurantId, prices: payload });
-      message.success("Profile prices saved!");
+      await axios.post("/saveProfilePrices", {
+        restaurantId,
+        prices: payload,
+      });
+
+      message.success("Profile prices saved successfully");
       onClose();
     } catch (err) {
       console.error(err);
@@ -96,7 +133,7 @@ const ProfilePricing = ({ open, onClose, restaurantId, menuItems = [] }) => {
     }
   };
 
-  /* ────────────────────────────────────────── render */
+  /* ───────────────────────── render */
   return (
     <Modal
       title="Profile Pricing"
@@ -104,48 +141,62 @@ const ProfilePricing = ({ open, onClose, restaurantId, menuItems = [] }) => {
       onCancel={onClose}
       onOk={save}
       okText="Save"
-      width={950}
+      width={1000}
       destroyOnClose
       confirmLoading={loading}
     >
-      {/* Dropdown at the top level */}
-      <div style={{ marginBottom: 16 }}>
-        <span style={{ marginRight: 8 }}>Select Unit:</span>
-        <Select
-          value={selectedUnit}
-          onChange={setSelectedUnit}
-          style={{ width: 150 }}
-        >
-          {UNITS.map((u) => (
-            <Option key={u} value={u}>
-              {u}
-            </Option>
-          ))}
-        </Select>
-      </div>
-
       <Table
-        dataSource={menuItems.map((m, i) => ({ ...m, key: i }))}
-        pagination={false}
-        size="small"
-        columns={[
-          { title: "Item", dataIndex: "name", width: 200 },
-          ...["p1", "p2", "p3"].map((key, idx) => ({
-            title: `Profile ${idx + 1}`,
-            render: (_, rec) => (
-              <InputNumber
-                min={0}
-                precision={2}
-                step={0.01}
-                style={{ width: "100%" }}
-                onKeyPress={allowOnlyNumbers}
-                value={prices[rec._id]?.[selectedUnit]?.[key]}
-                onChange={(v) => update(rec._id, key, v)}
-              />
-            ),
-          })),
-        ]}
-      />
+  rowKey="_id"
+  dataSource={menuItems}
+  pagination={false}
+  size="small"
+  columns={[
+    {
+      title: "Item",
+      dataIndex: "name",
+      width: 220,
+    },
+    {
+      title: "Unit",
+      width: 140,
+      render: (_, rec) => {
+        const units = getUnitsForItem(rec);
+        return (
+          <Select
+            value={rowUnit[rec._id]}
+            style={{ width: "100%" }}
+            onChange={(u) =>
+              setRowUnit((p) => ({ ...p, [rec._id]: u }))
+            }
+          >
+            {units.map((u) => (
+              <Option key={u} value={u}>
+                {u}
+              </Option>
+            ))}
+          </Select>
+        );
+      },
+    },
+    ...["p1", "p2", "p3"].map((key, idx) => ({
+      title: `Profile ${idx + 1}`,
+      render: (_, rec) => {
+        const unit = rowUnit[rec._id];
+        return (
+          <InputNumber
+            min={0}
+            precision={2}
+            step={0.01}
+            style={{ width: "100%" }}
+            value={prices[rec._id]?.[unit]?.[key] ?? ""}
+            onChange={(v) => update(rec._id, unit, key, v)}
+          />
+        );
+      },
+    })),
+  ]}
+/>
+
     </Modal>
   );
 };

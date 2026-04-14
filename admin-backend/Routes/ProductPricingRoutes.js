@@ -10,78 +10,82 @@ const ProductPricing = require('../Models/ProductPricing');
 /* ───────────────────────────────
    Add / Update Product Pricing
 ─────────────────────────────── */
-router.post('/addProductPricing', async (req, res) => {
+router.post("/addProductPricing", async (req, res) => {
   const { vendorId, restaurantId, pricingData } = req.body;
 
-  if (!vendorId || !restaurantId || !Array.isArray(pricingData) || pricingData.length === 0) {
-    return res.status(400).json({ message: 'Vendor, restaurant, and pricing data are required.' });
+  if (!vendorId || !restaurantId || !Array.isArray(pricingData)) {
+    return res.status(400).json({ message: "Invalid payload" });
   }
 
   try {
-    const vendorObjectId = new mongoose.Types.ObjectId(vendorId);
-    const restaurantObjectId = new mongoose.Types.ObjectId(restaurantId);
+    // Validate vendor & restaurant
+    const vendor = await Vendor.findById(vendorId);
+    if (!vendor) return res.status(404).json({ message: "Vendor not found" });
 
-    const vendor = await Vendor.findById(vendorObjectId);
-    if (!vendor) return res.status(404).json({ message: 'Vendor not found.' });
+    const restaurant = await Restaurant.findById(restaurantId);
+    if (!restaurant) return res.status(404).json({ message: "Restaurant not found" });
 
-    const restaurant = await Restaurant.findById(restaurantObjectId);
-    if (!restaurant) return res.status(404).json({ message: 'Restaurant not found.' });
+    // 🔥 GROUP BY menuItemId
+    const groupedPricing = {};
 
-    // ✅ Map all fields (base, 500g, 250g)
-    const updatedPricingData = pricingData.map((item) => {
+    pricingData.forEach(item => {
       const {
         menuItemId,
+        unit,
         purchasePrice,
-        purchasePrice500,
-        purchasePrice250,
-        salePrice,
-        salePrice500,
-        salePrice250,
+        salePrice
       } = item;
 
-      if (!menuItemId || salePrice === undefined) {
-        throw new Error('Menu item ID and sale price are required.');
+      if (!menuItemId || !unit) return;
+
+      if (!groupedPricing[menuItemId]) {
+        groupedPricing[menuItemId] = {
+          menuItemId: new mongoose.Types.ObjectId(menuItemId),
+          units: [],
+          updatedAt: new Date(),
+        };
       }
 
-      return {
-        menuItemId: new mongoose.Types.ObjectId(menuItemId),
-        purchasePrice: parseFloat(purchasePrice) || 0,
-        purchasePrice500: parseFloat(purchasePrice500) || 0,
-        purchasePrice250: parseFloat(purchasePrice250) || 0,
-        salePrice: parseFloat(salePrice) || 0,
-        salePrice500: parseFloat(salePrice500) || 0,
-        salePrice250: parseFloat(salePrice250) || 0,
-        updatedAt: new Date(),
-      };
-    });
-
-    // Check if a document exists already
-    let productPricing = await ProductPricing.findOne({
-      vendorId: vendorObjectId,
-      restaurantId: restaurantObjectId,
-    });
-
-    if (productPricing) {
-      productPricing.pricing = updatedPricingData; // overwrite
-      await productPricing.save();
-    } else {
-      productPricing = new ProductPricing({
-        vendorId: vendorObjectId,
-        restaurantId: restaurantObjectId,
-        pricing: updatedPricingData,
+      groupedPricing[menuItemId].units.push({
+        unit,
+        purchasePrice: Number(purchasePrice) || 0,
+        salePrice: Number(salePrice) || 0,
       });
-      await productPricing.save();
+    });
+
+    // 🔁 Convert object → array
+    const normalizedPricing = Object.values(groupedPricing);
+
+    // 🔄 UPSERT
+    let pricingDoc = await ProductPricing.findOne({
+      vendorId,
+      restaurantId,
+    });
+
+    if (pricingDoc) {
+      pricingDoc.pricing = normalizedPricing;
+      await pricingDoc.save();
+    } else {
+      await ProductPricing.create({
+        vendorId,
+        restaurantId,
+        pricing: normalizedPricing,
+      });
     }
 
-    return res.status(200).json({ message: 'Product pricing saved successfully.' });
+    return res.status(200).json({
+      message: "Product pricing saved successfully",
+    });
+
   } catch (error) {
-    console.error('Error saving product pricing:', error);
+    console.error("Pricing save error:", error);
     return res.status(500).json({
-      message: 'Error saving product pricing.',
-      error: error.message || 'Unknown error occurred.',
+      message: "Error saving pricing",
+      error: error.message,
     });
   }
 });
+
 
 /* ───────────────────────────────
    Get Product Pricing

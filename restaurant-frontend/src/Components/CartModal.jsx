@@ -189,10 +189,13 @@ const CartModal = ({ closeModal }) => {
   const { subtotal, discountAmount, cgst, sgst, igst, total, updatedCart } = calculateCartTotals();
 
   const handlePlaceOrder = async () => {
-    if (userRole === "guest") {
-      setShowLoginPopup(true);
-      return;
-    }
+    const token = localStorage.getItem("token");
+
+  if (!token) {
+    navigate("/signup");
+    return;
+  }
+    
     setShowConfirmModal(true);
   };
 
@@ -382,7 +385,7 @@ const CartModal = ({ closeModal }) => {
                 <p>Are you sure you want to place this order?</p>
                 <DeliveryAddress vendorId={localStorage.getItem("vendorId")} onAddressSelect={setSelectedDeliveryAddress} />
                 <div className="confirm-buttons">
-                  {vendorDetails?.paymentModes?.online && <Payment handleConfirmOrder={handleConfirmOrder} vendorDetails={vendorDetails} selectedDeliveryAddress={selectedDeliveryAddress} />}
+                  {vendorDetails?.paymentModes?.online && <Payment handleConfirmOrder={handleConfirmOrder} vendorDetails={vendorDetails} selectedDeliveryAddress={selectedDeliveryAddress} totalAmount={total} />}
                   {vendorDetails?.paymentModes?.cod && <button className="confirm-btn" onClick={handleCOD}>Cash On Delivery</button>}
                   <button className="cancel-btn" onClick={handleCancelOrder}>Cancel</button>
                 </div>

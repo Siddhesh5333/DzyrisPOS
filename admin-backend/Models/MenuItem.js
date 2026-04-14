@@ -9,9 +9,18 @@ const menuItemSchema = new mongoose.Schema({
   subType: { type: String },
   description: { type: String, required: true },
   // Multiple prices for packet sizes
-  price1kg: { type: Number, required: true },
-  price500gm: { type: Number, required: true },
-  price250gm: { type: Number, required: true },
+price1kg: { type: Number },
+price500gm: { type: Number },
+price250gm: { type: Number },
+
+customUnits: [
+  {
+    qty: Number,
+    unit: String,
+    price: Number,
+  },
+],
+
   imgPath: { type: String, required: true },
   addOns: { type: Array, default: [] },
   active: { type: Boolean, default: true },   // Active/Inactive

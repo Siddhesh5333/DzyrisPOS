@@ -5,392 +5,307 @@ import { baseURL } from "./api";
 
 const { Option } = Select;
 
+/* ───────────────────────── helpers */
+const allowOnlyNumbers = (e) => {
+  if (!/[0-9.]/.test(e.key)) e.preventDefault();
+};
+
+const getUnitsForItem = (item) => {
+  // 1️⃣ Custom units
+  if (item.customUnits?.length) {
+    return item.customUnits.map((u) => `${u.qty}${u.unit}`);
+  }
+
+  // 2️⃣ Weight units
+  const units = [];
+  if (item.price1kg > 0) units.push("1kg");
+  if (item.price500gm > 0) units.push("500gm");
+  if (item.price250gm > 0) units.push("250gm");
+
+  // 3️⃣ 🔥 FALLBACK — FORCE DEFAULT
+  if (units.length === 0) {
+    units.push("1kg");
+  }
+
+  return units;
+};
+
+
 const VendorProductPricing = () => {
-  /* ────────────────────────────────────────── state */
   const [vendors, setVendors] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
-  const [productPricing, setProductPricing] = useState({}); // { itemId: { purchasePrice, purchasePrice500, purchasePrice250, salePrice, salePrice500, salePrice250 } }
+
+  // { itemId: { unit: { purchasePrice, salePrice } } }
+  const [productPricing, setProductPricing] = useState({});
+
+  // { itemId: { unit: { p1,p2,p3 } } }
+  const [profilePrices, setProfilePrices] = useState({});
 
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
-
-  const [profilePrices, setProfilePrices] = useState({});
   const [selectedProfile, setSelectedProfile] = useState(null);
-  const [invalidItems, setInvalidItems] = useState([]);
-
   const [role, setRole] = useState(null);
 
-  /* ────────────────────────────────────────── 1. load vendors (+ role) */
+  /* ───────────────────────── load vendors */
   useEffect(() => {
-    const fetchVendors = async () => {
-      try {
-        const { data } = await axios.get(`${baseURL}/getVendor`);
-        setVendors(data);
+    const load = async () => {
+      const { data } = await axios.get(`${baseURL}/getVendor`);
+      setVendors(data);
 
-        const roleFromStorage = localStorage.getItem("role");
-        setRole(roleFromStorage);
+      const r = localStorage.getItem("role");
+      setRole(r);
 
-        if (roleFromStorage === "vendor") {
-          const vendorId = localStorage.getItem("vendorId");
-          if (vendorId) setSelectedVendor(vendorId);
-          else message.error("Vendor ID not found in localStorage.");
-        }
-      } catch (err) {
-        console.error(err);
-        message.error("Error fetching vendors.");
+      if (r === "vendor") {
+        setSelectedVendor(localStorage.getItem("vendorId"));
       }
     };
-    fetchVendors();
+    load();
   }, []);
 
-  /* ────────────────────────────────────────── 2. load restaurants */
+  /* ───────────────────────── load restaurants */
   useEffect(() => {
     if (!selectedVendor) return;
 
-    const fetchRestaurants = async () => {
-      try {
-        const { data } = await axios.get(`${baseURL}/getRestaurant`);
-        const filtered = data.filter((r) =>
+    const load = async () => {
+      const { data } = await axios.get(`${baseURL}/getRestaurant`);
+      setRestaurants(
+        data.filter((r) =>
           role === "admin"
             ? r.default === true
             : r.vendorId === selectedVendor || r.default === true
-        );
-        setRestaurants(filtered);
-      } catch (err) {
-        console.error(err);
-        message.error("Error fetching restaurants.");
-      }
+        )
+      );
     };
-    fetchRestaurants();
+    load();
   }, [selectedVendor, role]);
 
-  /* ────────────────────────────────────────── 3. load menu + vendor prices */
+  /* ───────────────────────── load menu + vendor pricing */
   useEffect(() => {
     if (!selectedVendor || !selectedRestaurant) return;
 
-    const fetchMenuAndVendorPrices = async () => {
-      try {
-        const { data: menuData } = await axios.get(`${baseURL}/getMenuItems`, {
-          params: { vendorId: selectedVendor, restaurantId: selectedRestaurant },
+    const load = async () => {
+      const res = await axios.get(`${baseURL}/getMenuItems`, {
+  params: { vendorId: selectedVendor, restaurantId: selectedRestaurant },
+});
+
+// 🔐 FORCE ARRAY
+const menu = Array.isArray(res.data)
+  ? res.data
+  : res.data?.data || res.data?.menuItems || [];
+
+setMenuItems(menu);
+
+
+      const { data } = await axios.get(`${baseURL}/getProductPricing`, {
+        params: { vendorId: selectedVendor, restaurantId: selectedRestaurant },
+      });
+
+      const map = {};
+      menu.forEach((item) => {
+        map[item._id] = {};
+        getUnitsForItem(item).forEach((unit) => {
+          map[item._id][unit] = { purchasePrice: "", salePrice: "" };
         });
-        setMenuItems(menuData);
+      });
 
-        const { data: vendorPricing } = await axios.get(
-          `${baseURL}/getProductPricing`,
-          { params: { vendorId: selectedVendor, restaurantId: selectedRestaurant } }
-        );
+      const pricingList = Array.isArray(data?.pricing) ? data.pricing : [];
 
-        const pricingMap = {};
-        if (Array.isArray(vendorPricing.pricing)) {
-          vendorPricing.pricing.forEach((p) => {
-            pricingMap[p.menuItemId._id] = {
-              purchasePrice: p.purchasePrice,
-              purchasePrice500: p.purchasePrice500,
-              purchasePrice250: p.purchasePrice250,
-              salePrice: p.salePrice,
-              salePrice500: p.salePrice500,
-              salePrice250: p.salePrice250,
-            };
-          });
-        }
+pricingList.forEach((p) => {
+  if (!map[p.menuItemId?._id]) return;
+  map[p.menuItemId._id][p.unit] = {
+    purchasePrice: p.purchasePrice,
+    salePrice: p.salePrice,
+  };
+});
 
-        menuData.forEach((m) => {
-          if (!pricingMap[m._id]) {
-            pricingMap[m._id] = {
-              purchasePrice: m.price ?? "",
-              purchasePrice500: "",
-              purchasePrice250: "",
-              salePrice: "",
-              salePrice500: "",
-              salePrice250: "",
-            };
-          } else if (pricingMap[m._id].purchasePrice === undefined) {
-            pricingMap[m._id].purchasePrice = m.price ?? "";
-          }
-        });
 
-        setProductPricing(pricingMap);
-      } catch (err) {
-        console.error(err);
-        message.error("Error fetching menu items or vendor pricing.");
-      }
+      setProductPricing(map);
     };
-    fetchMenuAndVendorPrices();
+    load();
   }, [selectedVendor, selectedRestaurant]);
 
-  /* ────────────────────────────────────────── 4. load profile prices */
+  /* ───────────────────────── load profile prices */
   useEffect(() => {
     if (!selectedRestaurant) return;
 
-    const fetchProfilePrices = async () => {
-      try {
-        const { data } = await axios.get(`${baseURL}/getProfilePrices`, {
-          params: { restaurantId: selectedRestaurant },
-        });
+    const load = async () => {
+      const { data } = await axios.get(`${baseURL}/getProfilePrices`, {
+        params: { restaurantId: selectedRestaurant },
+      });
 
-        const map = {};
-        data.forEach((p) => {
-          map[p.itemId] = { p1: p.profile1, p2: p.profile2, p3: p.profile3 };
-        });
-        setProfilePrices(map);
-      } catch (err) {
-        console.error(err);
-        setProfilePrices({});
-      }
+      const map = {};
+const list = Array.isArray(data) ? data : [];
+
+list.forEach((item) => {
+  map[item.itemId] = {};
+  item.units?.forEach((u) => {
+    map[item.itemId][u.unit] = {
+      p1: u.profile1,
+      p2: u.profile2,
+      p3: u.profile3,
     };
-    fetchProfilePrices();
+  });
+});
+
+      setProfilePrices(map);
+    };
+    load();
   }, [selectedRestaurant]);
 
-  /* ────────────────────────────────────────── handlers */
-  const handleVendorChange = (v) => {
-    setSelectedVendor(v);
-    setSelectedRestaurant(null);
-    setMenuItems([]);
-    setProductPricing({});
-    setSelectedProfile(null);
-  };
+  /* ───────────────────────── profile select */
+  const handleProfileChange = (profile) => {
+    setSelectedProfile(profile);
 
-  const handleRestaurantChange = (v) => {
-    setSelectedRestaurant(v);
-    setProductPricing({});
-    setSelectedProfile(null);
-  };
-
-  const handleProfileChange = (profileKey) => {
-    setSelectedProfile(profileKey);
-
-    const newPricing = {};
-    menuItems.forEach((m) => {
-      const profileObj = profilePrices[m._id] || {};
-
-      newPricing[m._id] = {
-        purchasePrice: profileObj[profileKey] ?? "",
-        purchasePrice500: "",
-        purchasePrice250: "",
-        salePrice: productPricing[m._id]?.salePrice ?? "",
-        salePrice500: productPricing[m._id]?.salePrice500 ?? "",
-        salePrice250: productPricing[m._id]?.salePrice250 ?? "",
-      };
+    const updated = {};
+    menuItems.forEach((item) => {
+      updated[item._id] = {};
+      getUnitsForItem(item).forEach((unit) => {
+        updated[item._id][unit] = {
+          purchasePrice:
+            profilePrices[item._id]?.[unit]?.[profile] ?? "",
+          salePrice:
+            productPricing[item._id]?.[unit]?.salePrice ?? "",
+        };
+      });
     });
-
-    setProductPricing(newPricing);
+    setProductPricing(updated);
   };
 
-  const handlePriceChange = (menuItemId, type, value) => {
+  /* ───────────────────────── price change */
+  const handlePriceChange = (itemId, unit, key, value) => {
     setProductPricing((prev) => ({
       ...prev,
-      [menuItemId]: { ...prev[menuItemId], [type]: value },
+      [itemId]: {
+        ...prev[itemId],
+        [unit]: {
+          ...prev[itemId]?.[unit],
+          [key]: value,
+        },
+      },
     }));
   };
 
-  /* ────────────────────────────────────────── submit */
+  /* ───────────────────────── submit */
   const onFinish = async () => {
-    if (!Object.keys(productPricing).length) {
-      message.error("Please enter pricing for the products.");
-      return;
-    }
+    const pricingData = [];
 
-    const toNumber = (v) => {
-      const n = Number(v);
-      return Number.isFinite(n) ? n : 0;
-    };
-
-    if (role !== "admin") {
-      const invalid = menuItems
-        .filter((item) => {
-          const value = productPricing[item._id]?.salePrice;
-          return value === undefined || value === "" || isNaN(value) || Number(value) <= 0;
-        })
-        .map((item) => item._id);
-
-      if (invalid.length > 0) {
-        setInvalidItems(invalid);
-        message.error("Please enter valid price for highlighted records");
-        return;
-      }
-    }
-
-    setInvalidItems([]);
-
-    const pricingData = Object.keys(productPricing).map((id) => {
-      const menuItem = menuItems.find((m) => m._id === id) || {};
-      return {
-        menuItemId: id,
-        vendorId: selectedVendor,
-        restaurantId: selectedRestaurant,
-        purchasePrice: toNumber(productPricing[id]?.purchasePrice ?? menuItem.price),
-        purchasePrice500: toNumber(productPricing[id]?.purchasePrice500),
-        purchasePrice250: toNumber(productPricing[id]?.purchasePrice250),
-        salePrice: toNumber(productPricing[id]?.salePrice),
-        salePrice500: toNumber(productPricing[id]?.salePrice500),
-        salePrice250: toNumber(productPricing[id]?.salePrice250),
-      };
+    Object.entries(productPricing).forEach(([itemId, units]) => {
+      Object.entries(units).forEach(([unit, p]) => {
+        pricingData.push({
+          menuItemId: itemId,
+          unit,
+          vendorId: selectedVendor,
+          restaurantId: selectedRestaurant,
+          purchasePrice: Number(p.purchasePrice) || 0,
+          salePrice: Number(p.salePrice) || 0,
+        });
+      });
     });
 
-    try {
-      await axios.post(`${baseURL}/addProductPricing`, {
-        vendorId: selectedVendor,
-        restaurantId: selectedRestaurant,
-        pricingData,
-      });
-      message.success("Product pricing updated successfully!");
-    } catch (err) {
-      console.error(err);
-      message.error("Error saving product pricing.");
-    }
+    await axios.post(`${baseURL}/addProductPricing`, {
+      vendorId: selectedVendor,
+      restaurantId: selectedRestaurant,
+      pricingData,
+    });
+
+    message.success("Pricing saved successfully");
   };
 
-  /* ────────────────────────────────────────── render */
+  /* ───────────────────────── render */
   return (
-    <div>
-      <Form onFinish={onFinish} layout="vertical">
-        {role !== "vendor" && (
-          <Form.Item label="Select Distributor" required>
-            <Select
-              placeholder="Select Distributor"
-              value={selectedVendor}
-              onChange={handleVendorChange}
-            >
-              {vendors.map((v) => (
-                <Option key={v._id} value={v._id}>
-                  {v.vendorName}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-        )}
-
-        {selectedVendor && (
-          <Form.Item label="Select Brand" required>
-            <Select
-              placeholder="Select Brand"
-              value={selectedRestaurant}
-              onChange={handleRestaurantChange}
-            >
-              {restaurants.map((r) => (
-                <Option key={r._id} value={r._id}>
-                  {r.name}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-        )}
-
-        {role === "admin" && selectedVendor && selectedRestaurant && (
-          <Form.Item label="Select Price Profile" required>
-            <Select
-              placeholder="Choose Profile"
-              value={selectedProfile}
-              onChange={handleProfileChange}
-            >
-              <Option value="p1">Profile 1</Option>
-              <Option value="p2">Profile 2</Option>
-              <Option value="p3">Profile 3</Option>
-            </Select>
-          </Form.Item>
-        )}
-
-        {menuItems.length > 0 ? (
-          <>
-            <h3>Enter {role === "vendor" ? "Sale Price" : "Purchase & Sale Price"}</h3>
-
-            {/* Header row */}
-            <Row gutter={16} style={{ fontWeight: "bold", marginBottom: 8 }}>
-              <Col span={4}>Product</Col>
-              {role !== "vendor" && (
-                <>
-                  <Col span={3}>Purchase Price</Col>
-                  <Col span={3}>500g Purchase</Col>
-                  {/* <Col span={3}>250g Purchase</Col> */}
-                </>
-              )}
-              <Col span={3}>Sale Price</Col>
-              <Col span={3}>500g Sale</Col>
-              {/* <Col span={3}>250g Sale</Col> */}
-            </Row>
-
-            {menuItems.map((food) => (
-              <Row key={food._id} gutter={16} style={{ marginBottom: 8 }}>
-                {/* Product */}
-                <Col span={4}>
-                  <Input disabled value={food.name} style={{ color: "black" }} />
-                </Col>
-
-                {/* Purchase (admin only) */}
-                {role !== "vendor" && (
-                  <>
-                    <Col span={3}>
-                      <Input
-                        placeholder="Purchase Price"
-                        value={productPricing[food._id]?.purchasePrice || ""}
-                        onChange={(e) => handlePriceChange(food._id, "purchasePrice", e.target.value)}
-                        onKeyPress={(e) => !/[0-9.]/.test(e.key) && e.preventDefault()}
-                      />
-                    </Col>
-                    <Col span={3}>
-                      <Input
-                        placeholder="500g Purchase"
-                        value={productPricing[food._id]?.purchasePrice500 || ""}
-                        onChange={(e) => handlePriceChange(food._id, "purchasePrice500", e.target.value)}
-                        onKeyPress={(e) => !/[0-9.]/.test(e.key) && e.preventDefault()}
-                      />
-                    </Col>
-                    {/* <Col span={3}>
-                      <Input
-                        placeholder="250g Purchase"
-                        value={productPricing[food._id]?.purchasePrice250 || ""}
-                        onChange={(e) => handlePriceChange(food._id, "purchasePrice250", e.target.value)}
-                        onKeyPress={(e) => !/[0-9.]/.test(e.key) && e.preventDefault()}
-                      />
-                    </Col> */}
-                  </>
-                )}
-
-                {/* Sale */}
-                <Col span={3}>
-                  <Input
-                    placeholder="Sale Price"
-                    value={productPricing[food._id]?.salePrice || ""}
-                    onChange={(e) => handlePriceChange(food._id, "salePrice", e.target.value)}
-                    onKeyPress={(e) => !/[0-9.]/.test(e.key) && e.preventDefault()}
-                    style={
-                      invalidItems.includes(food._id)
-                        ? { borderColor: "red", backgroundColor: "#fff1f0" }
-                        : {}
-                    }
-                  />
-                </Col>
-                <Col span={3}>
-                  <Input
-                    placeholder="500g Sale"
-                    value={productPricing[food._id]?.salePrice500 || ""}
-                    onChange={(e) => handlePriceChange(food._id, "salePrice500", e.target.value)}
-                    onKeyPress={(e) => !/[0-9.]/.test(e.key) && e.preventDefault()}
-                  />
-                </Col>
-                {/* <Col span={3}>
-                  <Input
-                    placeholder="250g Sale"
-                    value={productPricing[food._id]?.salePrice250 || ""}
-                    onChange={(e) => handlePriceChange(food._id, "salePrice250", e.target.value)}
-                    onKeyPress={(e) => !/[0-9.]/.test(e.key) && e.preventDefault()}
-                  />
-                </Col> */}
-              </Row>
+    <Form layout="vertical" onFinish={onFinish}>
+      {role !== "vendor" && (
+        <Form.Item label="Select Distributor">
+          <Select value={selectedVendor} onChange={setSelectedVendor}>
+            {vendors.map((v) => (
+              <Option key={v._id} value={v._id}>
+                {v.vendorName}
+              </Option>
             ))}
-          </>
-        ) : (
-          <p>No products available.</p>
-        )}
-
-        <Form.Item>
-          <Button type="primary" htmlType="submit">
-            Save Pricing
-          </Button>
+          </Select>
         </Form.Item>
-      </Form>
-    </div>
+      )}
+
+      {selectedVendor && (
+        <Form.Item label="Select Brand">
+          <Select value={selectedRestaurant} onChange={setSelectedRestaurant}>
+            {restaurants.map((r) => (
+              <Option key={r._id} value={r._id}>
+                {r.name}
+              </Option>
+            ))}
+          </Select>
+        </Form.Item>
+      )}
+
+      {role === "admin" && selectedRestaurant && (
+        <Form.Item label="Select Profile">
+          <Select value={selectedProfile} onChange={handleProfileChange}>
+            <Option value="p1">Profile 1</Option>
+            <Option value="p2">Profile 2</Option>
+            <Option value="p3">Profile 3</Option>
+          </Select>
+        </Form.Item>
+      )}
+
+      {/* Header */}
+      <Row gutter={12} style={{ fontWeight: "bold", marginBottom: 8 }}>
+        <Col span={6}>Product</Col>
+        <Col span={4}>Unit</Col>
+        {role !== "vendor" && <Col span={4}>Purchase</Col>}
+        <Col span={4}>Sale</Col>
+      </Row>
+
+      {menuItems.map((item) =>
+        getUnitsForItem(item).map((unit) => (
+          <Row key={`${item._id}-${unit}`} gutter={12} style={{ marginBottom: 6 }}>
+            <Col span={6}>
+              <Input disabled value={item.name} />
+            </Col>
+            <Col span={4}>
+              <Input disabled value={unit} />
+            </Col>
+
+            {role !== "vendor" && (
+              <Col span={4}>
+                <Input
+                  value={productPricing[item._id]?.[unit]?.purchasePrice || ""}
+                  onKeyPress={allowOnlyNumbers}
+                  onChange={(e) =>
+                    handlePriceChange(
+                      item._id,
+                      unit,
+                      "purchasePrice",
+                      e.target.value
+                    )
+                  }
+                />
+              </Col>
+            )}
+
+            <Col span={4}>
+              <Input
+                value={productPricing[item._id]?.[unit]?.salePrice || ""}
+                onKeyPress={allowOnlyNumbers}
+                onChange={(e) =>
+                  handlePriceChange(
+                    item._id,
+                    unit,
+                    "salePrice",
+                    e.target.value
+                  )
+                }
+              />
+            </Col>
+          </Row>
+        ))
+      )}
+
+      <Button type="primary" htmlType="submit">
+        Save Pricing
+      </Button>
+    </Form>
   );
 };
 

@@ -120,7 +120,6 @@ const Dashboard = () => {
     if (selectedMenu === '11') {
       return (
         <>
-          <h2>Inventory Management</h2>
           <InventoryManagement />
         </>
       );

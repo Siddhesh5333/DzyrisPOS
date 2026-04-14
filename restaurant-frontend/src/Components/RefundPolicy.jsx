@@ -26,7 +26,7 @@ const RefundPolicy = () => {
           <p>To initiate a refund request, the user must:</p>
           <li>
             Submit a written request to{" "}
-            <strong>helpdesk@dzyris.in</strong> or call on{" "}
+            <strong>dzyrisfrozenfoods@gmail.com</strong> or call on{" "}
             <strong>+91 9022707285</strong> with relevant details.
           </li>
           <li>Provide transaction ID, date of payment, and reason for refund.</li>
@@ -72,13 +72,13 @@ const RefundPolicy = () => {
         <ul className="refund-contact-list">
           <li>For all refund-related queries, please contact:</li>
           <li>
-            Email: <strong>helpdesk@dzyris.in</strong>
+            Email: <strong>dzyrisfrozenfoods@gmail.com</strong>
           </li>
           <li>
             Phone: <strong>+91 9022707285</strong>
           </li>
           <li>
-            Grievance Officer: <strong>Santosh</strong>
+            Grievance Officer: <strong>Soyab Sheikh</strong>
           </li>
           <li>
             Working Hours: <strong>Mon–Sat, 10 AM – 6 PM</strong>

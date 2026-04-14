@@ -1,80 +1,87 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { load } from "@cashfreepayments/cashfree-js";
 import api from "./api";
 
-export const Payment = ({ handleConfirmOrder, vendorDetails, selectedDeliveryAddress}) => {
-  let cashfree;
+export const Payment = ({
+  handleConfirmOrder,
+  vendorDetails,
+  selectedDeliveryAddress,
+  totalAmount,   // 👈 ADD THIS PROP
+}) => {
+  const [cashfree, setCashfree] = useState(null);
 
-  let insitialzeSDK = async function () {
-    cashfree = await load({ mode: "sandbox" });
-  };
-  insitialzeSDK();
-
-  const [orderId, setOrderId] = useState("");
+  useEffect(() => {
+    load({ mode: "sandbox" }).then(setCashfree);
+  }, []);
 
   const getSessionId = async () => {
     try {
-      const data = await api.get("/getNextOrderId");
-
       if (!selectedDeliveryAddress) {
         alert("Please select a delivery address");
         return;
       }
 
-      let res = await api.post("/payment", {
-        ...vendorDetails,
-        orderId: data.data.newOrderNumber,
-        deliveryAddress: selectedDeliveryAddress,
-      });
+      const orderRes = await api.get("/getNextOrderId");
 
-      if (res.data && res.data.payment_session_id) {
+      const payload = {
+        vendorId: vendorDetails.vendorId,
+        vendorName: vendorDetails.vendorName,
+        mobile: vendorDetails.mobile,
+        email: vendorDetails.email,
+        total: totalAmount, // ✅ REQUIRED
+        orderId: orderRes.data.newOrderNumber,
+        deliveryAddress: selectedDeliveryAddress,
+      };
+
+      const res = await api.post("/payment", payload);
+
+      if (res.data?.payment_session_id) {
         localStorage.setItem("orderId", res.data.order_id);
         return res.data.payment_session_id;
       }
     } catch (error) {
-      console.log(error);
+      console.error("Session error:", error);
     }
   };
 
   const verifyPayment = async () => {
     try {
       const orderId = localStorage.getItem("orderId");
-      let res = await api.post("/verify", { orderId });
+      const res = await api.post("/verify", { orderId });
 
-      if (res && res.data) {
+      if (res?.data) {
         handleConfirmOrder();
       }
     } catch (error) {
-      console.log(error);
+      console.error("Verify error:", error);
     }
   };
 
   const handleClick = async (e) => {
     e.preventDefault();
 
-    try {
-      let sessionId = await getSessionId();
-      let checkoutOptions = {
+    if (!cashfree) return;
+
+    const sessionId = await getSessionId();
+    if (!sessionId) return;
+
+    cashfree
+      .checkout({
         paymentSessionId: sessionId,
         redirectTarget: "_modal",
-      };
-
-      cashfree.checkout(checkoutOptions).then((res) => {
-        console.log("payment initialized");
+      })
+      .then(() => {
         verifyPayment();
       });
-    } catch (error) {
-      console.log(error);
-    }
   };
 
-
-
   return (
-    <div>
-      <button className="confirm-btn" style={{ marginLeft: "20px" }} onClick={handleClick}>
-        Pay Now
-      </button>
-    </div>
+    <button
+      className="confirm-btn"
+      style={{ marginLeft: "20px" }}
+      onClick={handleClick}
+    >
+      Pay Now
+    </button>
   );
 };

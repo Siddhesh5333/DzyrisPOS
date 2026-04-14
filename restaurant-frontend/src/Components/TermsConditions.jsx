@@ -75,7 +75,7 @@ const TermsAndConditions = () => {
           <h2 className="refund-heading">9. Disputes and Grievances</h2>
           <ul className="refund-contact-list">
             <li>If you face any issue regarding your payment, you may contact us at:</li>
-            <li>Email: <strong>helpdesk@dzyris.in</strong></li>
+            <li>Email: <strong>dzyrisfrozenfoods@gmail.comn</strong></li>
             <li>Phone: <strong>+91 9022707285</strong></li>
             <li>Working Hours: <strong>Mon–Sat, 10 AM – 6 PM</strong></li>
           </ul>

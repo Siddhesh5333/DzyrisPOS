@@ -380,50 +380,66 @@ router.put("/updateOrderStatus/:orderId", async (req, res) => {
 router.post("/updateInventoryOnConfirm", async (req, res) => {
   try {
     const { orderId } = req.body;
-    if (!orderId)
+
+    if (!orderId) {
       return res.status(400).json({ error: "Order ID is required" });
+    }
 
     const order = await Order.findById(orderId);
-    if (!order) return res.status(404).json({ error: "Order not found" });
-    if (order.status !== "confirmed")
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    if (order.status !== "confirmed") {
       return res.status(400).json({ error: "Order is not confirmed" });
+    }
 
     for (const item of order.cart) {
-      const menuItemId = new mongoose.Types.ObjectId(item._id);
-      const restaurantId = new mongoose.Types.ObjectId(item.restaurantId);
+      const menuItemId = item.menuItemId || item._id; // adjust if needed
+      const restaurantId = item.restaurantId;
 
-      // Determine the unit
-      const is1kg = item.name.toLowerCase().includes("1kg");
-      const is500gm =
-        item.name.toLowerCase().includes("500g") ||
-        item.name.toLowerCase().includes("500gm");
+      const name = item.name.toLowerCase();
 
-      // Build the $inc object dynamically
-      const incField = {};
-      if (is1kg) incField["stock.$[elem].stock1kg"] = -item.quantity;
-      if (is500gm) incField["stock.$[elem].stock500gm"] = -item.quantity;
+      let unit = null;
+
+      if (name.includes("1kg")) unit = "1 kg";
+      else if (name.includes("500g") || name.includes("500gm"))
+        unit = "500 gm";
+      else if (name.includes("piece")) unit = "5 piece"; // optional
+
+      if (!unit) {
+        console.warn(`No unit match for ${item.name}`);
+        continue;
+      }
+
+      const updatePath = `quantities.${menuItemId}.${unit}`;
 
       const result = await Inventory.updateOne(
         { restaurantId },
-        { $inc: incField },
         {
-          arrayFilters: [{ "elem.menuItemId": menuItemId }],
+          $inc: {
+            [updatePath]: -item.quantity,
+          },
         }
       );
 
       if (result.modifiedCount === 0) {
-        return res
-          .status(400)
-          .json({ error: `Insufficient stock for ${item.name}` });
+        return res.status(400).json({
+          error: `Stock not updated for ${item.name}`,
+        });
       }
     }
 
-    res.json({ success: true, message: "Inventory updated successfully" });
+    res.json({
+      success: true,
+      message: "Inventory updated successfully",
+    });
   } catch (err) {
     console.error("Inventory update error:", err);
-    res
-      .status(500)
-      .json({ error: "Internal server error", details: err.message });
+    res.status(500).json({
+      error: "Internal server error",
+      details: err.message,
+    });
   }
 });
 

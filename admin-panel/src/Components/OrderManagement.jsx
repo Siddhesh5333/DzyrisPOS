@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from "react";
 import { message, Button, Modal, Form, Input, Select } from "antd";
 import axios from "./Services/Api";
@@ -32,6 +33,12 @@ const OrderManagement = () => {
     { label: "Dry Ice", amount: 0 },
   ]);
 
+  // New state for filters
+  const [dateFilter, setDateFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [customRange, setCustomRange] = useState(null);
+  const [customRangeVisible, setCustomRangeVisible] = useState(false);
+
   const statusOptions = [
     { value: "booked", label: "Booked" },
     { value: "accepted", label: "Accepted" },
@@ -42,52 +49,6 @@ const OrderManagement = () => {
     { value: "delivered", label: "Delivered" },
     { value: "cancelled", label: "Cancelled" },
   ];
-const [customRangeVisible, setCustomRangeVisible] = useState(false);
-
-const handleDateFilter = (type) => {
-  setCustomRangeVisible(type === "custom");
-
-  if (type === "all") {
-    setFilteredOrders(orders);
-    return;
-  }
-
-  const today = dayjs();
-  let startDate, endDate;
-
-  switch (type) {
-    case "today":
-      startDate = today.startOf("day");
-      endDate = today.endOf("day");
-      break;
-    case "last7":
-      startDate = today.subtract(7, "day").startOf("day");
-      endDate = today.endOf("day");
-      break;
-    case "lastMonth":
-      startDate = today.subtract(1, "month").startOf("day");
-      endDate = today.endOf("day");
-      break;
-    default:
-      return;
-  }
-
-  const filtered = orders.filter((o) => {
-    const orderDate = dayjs(o.date);
-    return orderDate.isBetween(startDate, endDate, null, "[]");
-  });
-
-  setFilteredOrders(filtered);
-};
-
-const handleCustomDateFilter = (start, end) => {
-  const filtered = orders.filter((o) => {
-    const orderDate = dayjs(o.date);
-    return orderDate.isBetween(start.startOf("day"), end.endOf("day"), null, "[]");
-  });
-  setFilteredOrders(filtered);
-};
-
 
   const round2 = (num) => Math.round((num + Number.EPSILON) * 100) / 100;
 
@@ -97,22 +58,63 @@ const handleCustomDateFilter = (start, end) => {
     fetchStock();
   }, []);
 
-  /* ---------------- filter by search ---------------- */
+  /* ---------------- combined filtering ---------------- */
   useEffect(() => {
-    const filtered = orders.filter(
-      (o) =>
-        o.orderNumber?.toLowerCase().includes(searchQuery.toLowerCase()) &&
-        (!o.priceType || o.priceType === "purchase")
+    let filtered = orders.filter(
+      (o) => !o.priceType || o.priceType === "purchase"
     );
+
+    // Apply search
+    if (searchQuery) {
+      filtered = filtered.filter((o) =>
+        o.orderNumber?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    // Apply date filter
+    if (dateFilter !== "all") {
+      const today = dayjs();
+      let startDate, endDate;
+
+      if (dateFilter === "today") {
+        startDate = today.startOf("day");
+        endDate = today.endOf("day");
+      } else if (dateFilter === "last7") {
+        startDate = today.subtract(7, "day").startOf("day");
+        endDate = today.endOf("day");
+      } else if (dateFilter === "lastMonth") {
+        startDate = today.subtract(1, "month").startOf("day");
+        endDate = today.endOf("day");
+      } else if (dateFilter === "custom" && customRange) {
+        startDate = customRange[0].startOf("day");
+        endDate = customRange[1].endOf("day");
+      }
+
+      if (startDate && endDate) {
+        filtered = filtered.filter((o) => {
+          const orderDate = dayjs(o.date);
+          return orderDate.isBetween(startDate, endDate, null, "[]");
+        });
+      }
+    }
+
+    // Apply status filter
+    if (statusFilter !== "all") {
+      if (statusFilter === "pending") {
+        filtered = filtered.filter((o) => o.status !== "delivered");
+      } else {
+        filtered = filtered.filter((o) => o.status === statusFilter);
+      }
+    }
+
     setFilteredOrders(filtered);
-  }, [searchQuery, orders]);
+  }, [orders, searchQuery, dateFilter, statusFilter, customRange]);
 
   /* ---------------- helpers ---------------- */
   const fetchOrders = async () => {
     try {
       const { data } = await axios.get("/getAllOrders");
       setOrders(data);
-      setFilteredOrders(data);
       fetchVendors();
       setLoading(false);
     } catch {
@@ -122,27 +124,26 @@ const handleCustomDateFilter = (start, end) => {
   };
 
   const fetchVendors = async () => {
-  try {
-    const { data } = await axios.get(`${baseURL}/getVendor`);
+    try {
+      const { data } = await axios.get(`${baseURL}/getVendor`);
 
-    // Create a map of vendorId → { name, address }
-    const map = {};
-    data.forEach((v) => {
-      map[v._id] = {
-        name: v.vendorName,
-        address: v.vendorAddress || "Address not available",
-        city: v.city || "",
-        state: v.state || "",
-      };
-    });
+      // Create a map of vendorId → { name, address }
+      const map = {};
+      data.forEach((v) => {
+        map[v._id] = {
+          name: v.vendorName,
+          address: v.vendorAddress || "Address not available",
+          city: v.city || "",
+          state: v.state || "",
+        };
+      });
 
-    setVendorNames(map);
-    setVendorsList(data);
-  } catch (err) {
-    console.error("Vendor fetch error:", err);
-  }
-};
-
+      setVendorNames(map);
+      setVendorsList(data);
+    } catch (err) {
+      console.error("Vendor fetch error:", err);
+    }
+  };
 
   const fetchStock = async () => {
     try {
@@ -159,89 +160,111 @@ const handleCustomDateFilter = (start, end) => {
 
   /* ----------  save order edits ---------- */
   const handleSave = async (values) => {
-  try {
-    // Preserve original date
-    const existingDate = editingOrder?.date || new Date().toISOString();
+    try {
+      // Preserve original date
+      const existingDate = editingOrder?.date || new Date().toISOString();
 
-    // 1️⃣ Update cart totals
-    const updatedCart = editableCart.map((it) => ({
-      ...it,
-      totalPrice: round2(it.price * it.quantity), // inclusive of tax
-    }));
+      // 1️⃣ Update cart totals
+      const updatedCart = editableCart.map((it) => ({
+        ...it,
+        totalPrice: round2(it.price * it.quantity), // inclusive of tax
+      }));
 
-    const totalInclusive = updatedCart.reduce((sum, item) => sum + item.totalPrice, 0);
+      const totalInclusive = updatedCart.reduce(
+        (sum, item) => sum + item.totalPrice,
+        0
+      );
 
-    // 2️⃣ Calculate subtotal & taxes
-    // Assuming you have CGST, SGST, IGST rates (from editingOrder)
-    const cgstRate = Number(editingOrder?.taxes?.find(t => t.gstType === "CGST")?.rate || 0);
-    const sgstRate = Number(editingOrder?.taxes?.find(t => t.gstType === "SGST")?.rate || 0);
-    const igstRate = Number(editingOrder?.taxes?.find(t => t.gstType === "IGST")?.rate || 0);
+      // 2️⃣ Calculate subtotal & taxes
+      // Assuming you have CGST, SGST, IGST rates (from editingOrder)
+      const cgstRate = Number(
+        editingOrder?.taxes?.find((t) => t.gstType === "CGST")?.rate || 0
+      );
+      const sgstRate = Number(
+        editingOrder?.taxes?.find((t) => t.gstType === "SGST")?.rate || 0
+      );
+      const igstRate = Number(
+        editingOrder?.taxes?.find((t) => t.gstType === "IGST")?.rate || 0
+      );
 
-    const subtotal = round2(totalInclusive / (1 + (cgstRate + sgstRate + igstRate) / 100));
+      const subtotal = round2(
+        totalInclusive / (1 + (cgstRate + sgstRate + igstRate) / 100)
+      );
 
-    const cgstAmount = round2((subtotal * cgstRate) / 100);
-    const sgstAmount = round2((subtotal * sgstRate) / 100);
-    const igstAmount = round2((subtotal * igstRate) / 100);
+      const cgstAmount = round2((subtotal * cgstRate) / 100);
+      const sgstAmount = round2((subtotal * sgstRate) / 100);
+      const igstAmount = round2((subtotal * igstRate) / 100);
 
-    const taxesPayload = [
-      { gstType: "CGST", rate: cgstRate, amount: cgstAmount },
-      { gstType: "SGST", rate: sgstRate, amount: sgstAmount },
-      { gstType: "IGST", rate: igstRate, amount: igstAmount },
-    ].filter(t => t.amount > 0); // only include non-zero taxes
+      const taxesPayload = [
+        { gstType: "CGST", rate: cgstRate, amount: cgstAmount },
+        { gstType: "SGST", rate: sgstRate, amount: sgstAmount },
+        { gstType: "IGST", rate: igstRate, amount: igstAmount },
+      ].filter((t) => t.amount > 0); // only include non-zero taxes
 
-    const additionalTotal = round2(
-      additionalCharges.reduce((sum, ch) => sum + (Number(ch.amount) || 0), 0)
-    );
+      const additionalTotal = round2(
+        additionalCharges.reduce(
+          (sum, ch) => sum + (Number(ch.amount) || 0),
+          0
+        )
+      );
 
-    // 3️⃣ Prepare final payload
-    const payload = {
-      cart: updatedCart,
-      subtotal,
-      taxes: taxesPayload,
-      total: round2(subtotal + cgstAmount + sgstAmount + igstAmount + additionalTotal),
-      date: existingDate,
-      status: values.status,
-      additionalCharges,
-    };
+      // 3️⃣ Prepare final payload
+      const payload = {
+        cart: updatedCart,
+        subtotal,
+        taxes: taxesPayload,
+        total: round2(
+          subtotal + cgstAmount + sgstAmount + igstAmount + additionalTotal
+        ),
+        date: existingDate,
+        status: values.status,
+        additionalCharges,
+      };
 
-    // 4️⃣ Update order
-    const { data } = await axios.put(`/updateOrder/${values.orderNumber}`, payload);
+      // 4️⃣ Update order
+      const { data } = await axios.put(
+        `/updateOrder/${values.orderNumber}`,
+        payload
+      );
 
-    // 5️⃣ Update inventory if confirmed & sale
-   if (values.status === "confirmed" && editingOrder?.priceType === "purchase") {
-  await axios.post("/updateInventoryOnConfirm", { orderId: editingOrder._id });
-  message.success("Stock reduced from inventory ✅");
+      // 5️⃣ Update inventory if confirmed & sale
+      if (
+        values.status === "confirmed" &&
+        editingOrder?.priceType === "purchase"
+      ) {
+        await axios.post("/updateInventoryOnConfirm", {
+          orderId: editingOrder._id,
+        });
+        message.success("Stock reduced from inventory ✅");
 
-  // Refresh stock from backend
-  const { data } = await axios.get(`/getStock?restaurantId=${DEFAULT_RESTAURANT_ID}`);
-  setStock(data.stock);
-}
+        // Refresh stock from backend
+        const { data } = await axios.get(
+          `/getStock?restaurantId=${DEFAULT_RESTAURANT_ID}`
+        );
+        setStock(data.stock);
+      }
 
+      // 6️⃣ Update frontend state
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.orderNumber === values.orderNumber ? { ...o, ...data } : o
+        )
+      );
 
-    // 6️⃣ Update frontend state
-    setOrders(prev =>
-      prev.map(o => (o.orderNumber === values.orderNumber ? { ...o, ...data } : o))
-    );
-    setFilteredOrders(prev =>
-      prev.map(o => (o.orderNumber === values.orderNumber ? { ...o, ...data } : o))
-    );
+      // 7️⃣ Reset modal
+      setEditingOrder(null);
+      form.resetFields();
+      setEditableCart([]);
+      setAdditionalCharges([
+        { label: "Thermocol Box", amount: 0 },
+        { label: "Dry Ice", amount: 0 },
+      ]);
 
-    // 7️⃣ Reset modal
-    setEditingOrder(null);
-    form.resetFields();
-    setEditableCart([]);
-    setAdditionalCharges([
-      { label: "Thermocol Box", amount: 0 },
-      { label: "Dry Ice", amount: 0 },
-    ]);
-
-    message.success("Order updated successfully");
-  } catch (err) {
-    message.error(err.response?.data?.message || "Failed to update order.");
-  }
-};
-
-
+      message.success("Order updated successfully");
+    } catch (err) {
+      message.error(err.response?.data?.message || "Failed to update order.");
+    }
+  };
 
   const handleEdit = (order) => {
     setEditingOrder(order);
@@ -283,147 +306,138 @@ const handleCustomDateFilter = (start, end) => {
   return (
     <div>
       {/* 🟩 Status Overview Bar */}
-<div
-  style={{
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "10px",
-    marginBottom: "20px",
-    alignItems: "center",
-  }}
->
-  {[
-    { value: "booked", color: "#faad14", label: "Booked" },
-    { value: "accepted", color: "#1890ff", label: "Accepted" },
-    { value: "confirmed", color: "#722ed1", label: "Confirmed" },
-    { value: "processing", color: "#13c2c2", label: "Processing" },
-    { value: "packed", color: "#52c41a", label: "Packed" },
-    { value: "shipped", color: "#2f54eb", label: "Shipped" },
-    { value: "delivered", color: "#389e0d", label: "Delivered" },
-    { value: "cancelled", color: "#f5222d", label: "Cancelled" },
-  ].map((status) => {
-    const count = orders.filter((o) => o.status === status.value).length;
-    return (
-      <Button
-        key={status.value}
+      <div
         style={{
-          backgroundColor: status.color,
-          color: "white",
-          border: "none",
-          fontWeight: "bold",
-        }}
-        onClick={() => {
-          if (status.value === "all") {
-            setFilteredOrders(orders);
-          } else {
-            const filtered = orders.filter((o) => o.status === status.value);
-            setFilteredOrders(filtered);
-          }
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "10px",
+          marginBottom: "20px",
+          alignItems: "center",
         }}
       >
-        {status.label} ({count})
-      </Button>
-    );
-  })}
+        {[
+          { value: "booked", color: "#faad14", label: "Booked" },
+          { value: "accepted", color: "#1890ff", label: "Accepted" },
+          { value: "confirmed", color: "#722ed1", label: "Confirmed" },
+          { value: "processing", color: "#13c2c2", label: "Processing" },
+          { value: "packed", color: "#52c41a", label: "Packed" },
+          { value: "shipped", color: "#2f54eb", label: "Shipped" },
+          { value: "delivered", color: "#389e0d", label: "Delivered" },
+          { value: "cancelled", color: "#f5222d", label: "Cancelled" },
+        ].map((status) => {
+          const count = orders.filter((o) => o.status === status.value).length;
+          return (
+            <Button
+              key={status.value}
+              style={{
+                backgroundColor: status.color,
+                color: "white",
+                border: "none",
+                fontWeight: "bold",
+              }}
+              onClick={() => setStatusFilter(status.value)}
+            >
+              {status.label} ({count})
+            </Button>
+          );
+        })}
 
-  {/* 🟡 Pending Orders Counter */}
-  <Button
-    style={{
-      backgroundColor: "#fa541c",
-      color: "white",
-      border: "none",
-      fontWeight: "bold",
-    }}
-    onClick={() => {
-      const pendingOrders = orders.filter((o) => o.status !== "delivered");
-      setFilteredOrders(pendingOrders);
-    }}
-  >
-    Pending Orders ({orders.filter((o) => o.status !== "delivered").length})
-  </Button>
+        {/* 🟡 Pending Orders Counter */}
+        <Button
+          style={{
+            backgroundColor: "#fa541c",
+            color: "white",
+            border: "none",
+            fontWeight: "bold",
+          }}
+          onClick={() => setStatusFilter("pending")}
+        >
+          Pending Orders (
+          {orders.filter((o) => o.status !== "delivered").length})
+        </Button>
 
-  {/* 🔁 Reset Filter */}
-  <Button
-    style={{
-      backgroundColor: "#595959",
-      color: "white",
-      border: "none",
-      fontWeight: "bold",
-    }}
-    onClick={() => setFilteredOrders(orders)}
-  >
-    Show All ({orders.length})
-  </Button>
-</div>
+        {/* 🔁 Reset Filter */}
+        <Button
+          style={{
+            backgroundColor: "#595959",
+            color: "white",
+            border: "none",
+            fontWeight: "bold",
+          }}
+          onClick={() => {
+            setStatusFilter("all");
+            setDateFilter("all");
+            setCustomRange(null);
+            setCustomRangeVisible(false);
+          }}
+        >
+          Show All ({orders.length})
+        </Button>
+      </div>
 
       <div
-  className="filter-bar"
-  style={{
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    marginBottom: 20,
-    flexWrap: "wrap",
-  }}
->
-  {/* 🔍 Search Bar */}
-  <Input
-    placeholder="Search by Order Number"
-    value={searchQuery}
-    onChange={(e) => setSearchQuery(e.target.value)}
-    style={{ width: 250 }}
-  />
+        className="filter-bar"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          marginBottom: 20,
+          flexWrap: "wrap",
+        }}
+      >
+        {/* 🔍 Search Bar */}
+        <Input
+          placeholder="Search by Order Number"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          style={{ width: 250 }}
+        />
 
-  {/* 📅 Date Filter */}
-  <Select
-    defaultValue="all"
-    style={{ width: 180 }}
-    onChange={(val) => handleDateFilter(val)}
-  >
-    <Select.Option value="all">All Dates</Select.Option>
-    <Select.Option value="today">Today</Select.Option>
-    <Select.Option value="last7">Last 7 Days</Select.Option>
-    <Select.Option value="lastMonth">Last Month</Select.Option>
-    <Select.Option value="custom">Custom Range</Select.Option>
-  </Select>
+        {/* 📅 Date Filter */}
+        <Select
+          value={dateFilter}
+          style={{ width: 180 }}
+          onChange={(val) => {
+            setDateFilter(val);
+            setCustomRangeVisible(val === "custom");
+            if (val !== "custom") {
+              setCustomRange(null);
+            }
+          }}
+        >
+          <Select.Option value="all">All Dates</Select.Option>
+          <Select.Option value="today">Today</Select.Option>
+          <Select.Option value="last7">Last 7 Days</Select.Option>
+          <Select.Option value="lastMonth">Last Month</Select.Option>
+          <Select.Option value="custom">Custom Range</Select.Option>
+        </Select>
 
-  {/* 📆 Custom Range Picker */}
-  {customRangeVisible && (
-    <DatePicker.RangePicker
-      format="YYYY-MM-DD"
-      onChange={(dates) => {
-        if (dates && dates.length === 2) {
-          handleCustomDateFilter(dates[0], dates[1]);
-        } else {
-          setFilteredOrders(orders);
-        }
-      }}
-    />
-  )}
+        {/* 📆 Custom Range Picker */}
+        {customRangeVisible && (
+          <DatePicker.RangePicker
+            format="YYYY-MM-DD"
+            value={customRange}
+            onChange={(dates) => {
+              setCustomRange(dates);
+            }}
+          />
+        )}
 
-  {/* 🧾 Order Status Filter */}
-  <Select
-    defaultValue="all"
-    style={{ width: 180 }}
-    onChange={(value) => {
-      if (value === "all") {
-        setFilteredOrders(orders);
-      } else {
-        const filtered = orders.filter((o) => o.status === value);
-        setFilteredOrders(filtered);
-      }
-    }}
-  >
-    <Select.Option value="all">All Status</Select.Option>
-    {statusOptions.map((opt) => (
-      <Select.Option key={opt.value} value={opt.value}>
-        {opt.label}
-      </Select.Option>
-    ))}
-  </Select>
-</div>
-
-
+        {/* 🧾 Order Status Filter */}
+        <Select
+          value={statusFilter}
+          style={{ width: 180 }}
+          onChange={(value) => setStatusFilter(value)}
+        >
+          <Select.Option value="all">All Status</Select.Option>
+          <Select.Option value="pending">Pending</Select.Option>
+          {statusOptions.map((opt) => (
+            <Select.Option key={opt.value} value={opt.value}>
+              {opt.label}
+            </Select.Option>
+          ))}
+        </Select>
+      </div>
 
       {error || filteredOrders.length === 0 ? (
         <div className="no-orders">
@@ -450,23 +464,28 @@ const handleCustomDateFilter = (start, end) => {
                 ];
 
           const vendorData = vendorNames[cart[0]?.vendorId] || {};
-const vendorName = vendorData.name || "Unknown Vendor";
-const vendorAddress = vendorData.address || "";
-const vendorCity = vendorData.city || "";
-const vendorState = vendorData.state || "";
+          const vendorName = vendorData.name || "Unknown Vendor";
+          const vendorAddress = vendorData.address || "";
+          const vendorCity = vendorData.city || "";
+          const vendorState = vendorData.state || "";
 
           // Extract tax rates directly from order taxes
-         // Ensure taxes is always an array
-const taxesArray = Array.isArray(order.taxes) ? order.taxes : [];
+          // Ensure taxes is always an array
+          const taxesArray = Array.isArray(order.taxes) ? order.taxes : [];
 
-const cgstTax = taxesArray.find((t) => t.gstType === "CGST") || { rate: 0 };
-const sgstTax = taxesArray.find((t) => t.gstType === "SGST") || { rate: 0 };
-const igstTax = taxesArray.find((t) => t.gstType === "IGST") || { rate: 0 };
+          const cgstTax = taxesArray.find((t) => t.gstType === "CGST") || {
+            rate: 0,
+          };
+          const sgstTax = taxesArray.find((t) => t.gstType === "SGST") || {
+            rate: 0,
+          };
+          const igstTax = taxesArray.find((t) => t.gstType === "IGST") || {
+            rate: 0,
+          };
 
-const cgstRate = Number(cgstTax.rate || 0);
-const sgstRate = Number(sgstTax.rate || 0);
-const igstRate = Number(igstTax.rate || 0);
-
+          const cgstRate = Number(cgstTax.rate || 0);
+          const sgstRate = Number(sgstTax.rate || 0);
+          const igstRate = Number(igstTax.rate || 0);
 
           const totalBeforeTax = round2(
             cart.reduce((sum, item) => {
@@ -482,20 +501,26 @@ const igstRate = Number(igstTax.rate || 0);
           const igst = round2((totalBeforeTax * igstRate) / 100);
 
           const additionalTotal = round2(
-            displayCharges.reduce((sum, ch) => sum + (Number(ch.amount) || 0), 0)
+            displayCharges.reduce(
+              (sum, ch) => sum + (Number(ch.amount) || 0),
+              0
+            )
           );
 
-          const grandTotal = round2(totalBeforeTax + cgst + sgst + igst + additionalTotal);
-const statusColors = {
-  booked: "#faad14",
-  accepted: "#1890ff",
-  confirmed: "#722ed1",
-  processing: "#13c2c2",
-  packed: "#52c41a",
-  shipped: "#2f54eb",
-  delivered: "#389e0d",
-  cancelled: "#f5222d",
-};
+          const grandTotal = round2(
+            totalBeforeTax + cgst + sgst + igst + additionalTotal
+          );
+          const statusColors = {
+            booked: "#faad14",
+            accepted: "#1890ff",
+            confirmed: "#722ed1",
+            processing: "#13c2c2",
+            packed: "#52c41a",
+            shipped: "#2f54eb",
+            delivered: "#389e0d",
+            cancelled: "#f5222d",
+          };
+
 
           return (
            <div

@@ -20,6 +20,11 @@ const upload = multer({ storage });
 
 // Serve static files
 router.use('/uploads', express.static(path.join(__dirname, '../../uploads'))); // Update path to match your folder structure
+const safeNumber = (val) =>
+  val === undefined || val === null || val === "undefined"
+    ? undefined
+    : Number(val);
+
 
 // Add Menu Item
 router.post('/addMenuItem', upload.single('img'), async (req, res) => {
@@ -58,12 +63,27 @@ router.post('/addMenuItem', upload.single('img'), async (req, res) => {
       }
     }
 
+    let parsedCustomUnits = [];
+
+if (req.body.customUnits) {
+  try {
+    parsedCustomUnits = JSON.parse(req.body.customUnits);
+    if (!Array.isArray(parsedCustomUnits)) {
+      throw new Error("customUnits must be an array");
+    }
+  } catch (err) {
+    return res.status(400).json({ error: "Invalid customUnits format" });
+  }
+}
+
+
     const newMenuItem = new MenuItem({
       restaurantId,
       name,
-      price1kg: price || 0,      // ✅ main 1kg price
-      price500gm: price500gm || 0,
-      price250gm: price250gm || 0,
+price1kg: safeNumber(price),
+price500gm: safeNumber(price500gm),
+price250gm: safeNumber(price250gm),
+customUnits: parsedCustomUnits,
       type,
       subType,
       description,
@@ -98,49 +118,82 @@ router.get('/getMenuItems', async (req, res) => {
 router.put('/updateMenuItem/:id', upload.single('img'), async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, price, description, addOns, active } = req.body;
+
+    const {
+      name,
+      description,
+      addOns,
+      active,
+      price250gm,
+      price500gm,
+      price1kg,
+      customUnits, // 🔥 NEW
+    } = req.body;
 
     const menuItem = await MenuItem.findById(id);
     if (!menuItem) {
       return res.status(404).json({ error: 'Menu item not found' });
     }
 
-    // Update fields
-    if (name) menuItem.name = name;
-    if (price) menuItem.price = price;
-    if (description) menuItem.description = description;
+    // ───── BASIC FIELDS ─────
+    if (name !== undefined) menuItem.name = name;
+    if (description !== undefined) menuItem.description = description;
 
-    // Handle addOns JSON parsing
-    let parsedAddOns = [];
-    if (addOns) {
-      try {
-        parsedAddOns = JSON.parse(addOns);
-        if (!Array.isArray(parsedAddOns)) {
-          throw new Error('addOns must be an array');
-        }
-        menuItem.addOns = parsedAddOns;
-      } catch (error) {
-        return res.status(400).json({ error: 'Invalid addOns format, must be a JSON array' });
+    // ───── ADD ONS ─────
+    if (addOns !== undefined) {
+      const parsedAddOns = JSON.parse(addOns);
+      if (!Array.isArray(parsedAddOns)) {
+        return res.status(400).json({ error: 'addOns must be an array' });
       }
+      menuItem.addOns = parsedAddOns;
     }
 
-    // Handle image upload
+    // ───── PRICING LOGIC ─────
+    if (customUnits !== undefined) {
+      // 🔥 CUSTOM UNIT MODE
+      const parsedUnits = JSON.parse(customUnits);
+      if (!Array.isArray(parsedUnits)) {
+        return res.status(400).json({ error: 'customUnits must be an array' });
+      }
+
+      menuItem.customUnits = parsedUnits;
+
+      // remove fixed prices
+      menuItem.price250gm = undefined;
+      menuItem.price500gm = undefined;
+      menuItem.price1kg = undefined;
+    } else {
+      // 🔁 FIXED PRICE MODE
+      if (price250gm !== undefined) menuItem.price250gm = price250gm;
+      if (price500gm !== undefined) menuItem.price500gm = price500gm;
+      if (price1kg !== undefined) menuItem.price1kg = price1kg;
+
+      // remove custom units
+      menuItem.customUnits = [];
+    }
+
+    // ───── IMAGE ─────
     if (req.file) {
       menuItem.imgPath = `/uploads/${req.file.filename}`;
     }
 
-    // Handle active status (convert string to boolean if needed)
+    // ───── ACTIVE FLAG ─────
     if (active !== undefined) {
-      menuItem.active = active === 'false' || active === false ? false : true;
+      menuItem.active =
+        active === 'false' || active === false ? false : true;
     }
 
     await menuItem.save();
-    res.json({ message: 'Menu item updated successfully' });
+    res.json({
+      message: 'Menu item updated successfully',
+      imgPath: menuItem.imgPath,
+    });
   } catch (error) {
     console.error('Update error:', error);
     res.status(500).json({ error: error.message });
   }
 });
+
 
 // Delete Menu Item
 router.delete('/deleteMenuItem/:id', async (req, res) => {

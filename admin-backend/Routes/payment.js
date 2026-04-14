@@ -1,78 +1,100 @@
-const express = require('express')
-const crypto = require('crypto')
-const { Cashfree, CFEnvironment } = require('cashfree-pg')
+const express = require("express");
+const crypto = require("crypto");
+const { Cashfree, CFEnvironment } = require("cashfree-pg");
 
 const router = express.Router();
 
+// 🔑 Cashfree init
 const cashfree = new Cashfree(
-    CFEnvironment.SANDBOX,
-    process.env.CLIENT_ID,
-    process.env.CLIENT_SECRET
-)
+  CFEnvironment.SANDBOX,
+  process.env.CLIENT_ID,
+  process.env.CLIENT_SECRET
+);
 
-async function generateOrderId() {
-    const uniqueId = crypto.randomBytes(16).toString('hex');
-
-    const hash = crypto.createHash('sha256');
-    hash.update(uniqueId);
-
-    const orderId = hash.digest('hex');
-
-    return orderId.substr(0, 12);
+// 🔹 Order ID generator
+function generateOrderId() {
+  return crypto.randomBytes(8).toString("hex");
 }
 
-const orderAmount = 1;
+// 🔹 Create order
+async function createOrder({
+  orderId,
+  vendorId,
+  vendorName,
+  mobile,
+  email,
+  total
+}) {
+  const orderRequest = {
+    order_id: orderId,
+    order_amount: Number(total),
+    order_currency: "INR",
+    customer_details: {
+      customer_id: vendorId,
+      customer_name: vendorName,
+      customer_phone: mobile,
+      customer_email: email,
+    }
+  };
 
-async function createOrderAndReturnSessionId({orderId, vendorId, vendorName, mobile, email, deliveryAddress, total}) {
-    const request = {
-        order_amount: total,
-        order_currency: "INR",
-        order_id: orderId,
-        customer_details: {
-            customer_id: vendorId,
-            customer_name: vendorName,
-            customer_phone: mobile,
-            customer_email: email,
-            // customer_address: deliveryAddress
-        }
-    };
-
-    const response = await cashfree.PGCreateOrder(request);
-
-    return response.data;
+  const response = await cashfree.PGCreateOrder(orderRequest);
+  return response.data;
 }
 
-router.post('/payment', async (req, res) => {
-    // return res.status(200).json({    clinet: process.env.CLIENT_ID,
-    // clientsecret: process.env.CLIENT_SECRET})
+// 🔹 PAYMENT INIT
+router.post("/payment", async (req, res) => {
+  try {
+    const {
+      vendorId,
+      vendorName,
+      mobile,
+      email,
+      total
+    } = req.body;
 
-    try {
-        console.log(req.body)
-
-        const {orderId, vendorId, vendorName, mobile, email, deliveryAddress, total} = req?.body;
-        const newOrder = await createOrderAndReturnSessionId({orderId, vendorId, vendorName, mobile, email, deliveryAddress, total });
-        return res.status(200).json(newOrder)
-
-    } catch (error) {
-        console.log(error)
-        return res.status(500).json(error)
+    if (!vendorId || !mobile || !total) {
+      return res.status(400).json({ message: "Missing required fields" });
     }
-})
 
-router.post('/verify', async (req, res) => {
-    try {
+    const orderId = generateOrderId();
 
-        let { orderId } = req.body;
+    const orderData = await createOrder({
+      orderId,
+      vendorId,
+      vendorName,
+      mobile,
+      email,
+      total
+    });
 
-        const paymentStatus = await cashfree.PGOrderFetchPayments(orderId);
+    return res.status(200).json(orderData);
 
-        return res.status(200).json({...paymentStatus.data})
+  } catch (error) {
+    console.error("Cashfree Payment Error:", error?.response?.data || error);
 
-        // return paymentStatus.data;
+    return res.status(500).json({
+      message: "Payment initialization failed",
+      error: error?.response?.data || error.message
+    });
+  }
+});
 
-    } catch (error) {
-        console.log(error?.response?.data.message);
-    }
-})
+// 🔹 VERIFY PAYMENT
+router.post("/verify", async (req, res) => {
+  try {
+    const { orderId } = req.body;
+
+    const response = await cashfree.PGOrderFetchPayments(orderId);
+
+    return res.status(200).json(response.data);
+
+  } catch (error) {
+    console.error("Verify Error:", error?.response?.data || error);
+    return res.status(500).json({
+      message: "Verification failed",
+      error: error?.response?.data || error.message
+    });
+  }
+});
 
 module.exports = router;

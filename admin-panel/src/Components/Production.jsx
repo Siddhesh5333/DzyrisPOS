@@ -159,14 +159,32 @@ const Production = () => {
       return;
     }
 
-    const newEntry = {
-      date: values.date.format('DD/MM/YY'),
-      productionid: productionId,
-      batch: values.batch,
-      restaurantId: selectedRestaurant,
-      vendorId,
-      quantities,
-    };
+   // Remove zero quantities before saving
+const cleanedQuantities = {};
+
+Object.entries(quantities).forEach(([itemId, unitObj]) => {
+  const filteredUnits = {};
+
+  Object.entries(unitObj).forEach(([unit, qty]) => {
+    if (Number(qty) > 0) {
+      filteredUnits[unit] = Number(qty);
+    }
+  });
+
+  if (Object.keys(filteredUnits).length > 0) {
+    cleanedQuantities[itemId] = filteredUnits;
+  }
+});
+
+const newEntry = {
+  date: values.date.format('DD/MM/YY'),
+  productionid: productionId,
+  batch: values.batch,
+  restaurantId: selectedRestaurant,
+  vendorId,
+  quantities: cleanedQuantities,
+};
+
 
     try {
       await axios.post('/addproduction', newEntry);
@@ -178,6 +196,25 @@ const Production = () => {
       console.error("Error saving production entry:", error);
     }
   };
+
+  const getUnitsForItem = (item) => {
+  let units = [];
+
+  // Weight-based prices
+  if (item.price1kg) units.push("1 kg");
+  if (item.price500gm) units.push("500 gm");
+  if (item.price250gm) units.push("250 gm");
+
+  // Custom Units (like 5 piece, 10 piece etc.)
+  if (Array.isArray(item.customUnits) && item.customUnits.length > 0) {
+    item.customUnits.forEach((cu) => {
+      units.push(`${cu.qty} ${cu.unit}`);
+    });
+  }
+
+  return units;
+};
+
 
   return (
     <div>
@@ -210,7 +247,7 @@ const Production = () => {
         {entry.quantities && typeof entry.quantities === "object" ? (
   <table
     style={{
-      width: "90%",
+      width: "95%",
       marginTop: "10px",
       textAlign: "center",
       borderCollapse: "collapse",
@@ -219,28 +256,46 @@ const Production = () => {
   >
     <thead>
       <tr>
-        <th style={{ border: "1px solid #ccc", padding: "6px" }}>Item</th>
-        <th style={{ border: "1px solid #ccc", padding: "6px" }}>1 kg Qty</th>
-        <th style={{ border: "1px solid #ccc", padding: "6px" }}>500 gm Qty</th>
+        <th style={{ border: "1px solid #ccc", padding: "6px" }}>
+          Item ID
+        </th>
+        <th style={{ border: "1px solid #ccc", padding: "6px" }}>
+          Unit
+        </th>
+        <th style={{ border: "1px solid #ccc", padding: "6px" }}>
+          Quantity
+        </th>
       </tr>
     </thead>
     <tbody>
-      {Object.entries(entry.quantities).map(([itemName, quantity]) => (
-        <tr key={itemName}>
-          <td style={{ border: "1px solid #ccc", padding: "6px" }}>{itemName}</td>
-          <td style={{ border: "1px solid #ccc", padding: "6px" }}>
-            {quantity["1 kg"] ?? 0}
-          </td>
-          <td style={{ border: "1px solid #ccc", padding: "6px" }}>
-            {quantity["500 gm"] ?? 0}
-          </td>
-        </tr>
-      ))}
-    </tbody>
+  {Object.entries(entry.quantities).flatMap(([itemId, unitObj]) => {
+    const menuItem = menuItems.find(item => item._id === itemId);
+
+    if (!menuItem) return [];
+
+    return Object.entries(unitObj).map(([unitLabel, qty]) => (
+      <tr key={`${itemId}-${unitLabel}`}>
+        <td style={{ border: "1px solid #ccc", padding: "6px" }}>
+          {menuItem.name}
+        </td>
+        <td style={{ border: "1px solid #ccc", padding: "6px" }}>
+          {unitLabel}
+        </td>
+        <td style={{ border: "1px solid #ccc", padding: "6px" }}>
+          {qty}
+        </td>
+      </tr>
+    ));
+  })}
+</tbody>
+
+
+
   </table>
 ) : (
-  <p style={{ fontSize: "12px" }}>No quantities found.</p>
+  <p>No quantities found.</p>
 )}
+
 
 
       </Panel>
@@ -282,39 +337,27 @@ const Production = () => {
     >
       <span style={{ flex: "1 1 200px" }}>{item.name}</span>
 
-      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-        <div>
-          <span style={{ fontWeight: 500, marginRight: 6 }}>1 kg:</span>
-          <InputNumber
-            min={0}
-            placeholder="Qty"
-            value={quantities[item._id]?.kg || ''}
-            onChange={(value) =>
-              setQuantities((prev) => ({
-                ...prev,
-                [item._id]: { ...prev[item._id], kg: value },
-              }))
-            }
-            style={{ width: 100 }}
-          />
-        </div>
+     {getUnitsForItem(item).map((unit) => (
+  <div key={unit} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+    <span style={{ fontWeight: 500 }}>{unit}:</span>
+    <InputNumber
+      min={0}
+      placeholder="Qty"
+      value={quantities[item._id]?.[unit] || ""}
+      onChange={(value) =>
+        setQuantities((prev) => ({
+          ...prev,
+          [item._id]: {
+            ...prev[item._id],
+            [unit]: value,
+          },
+        }))
+      }
+      style={{ width: 100 }}
+    />
+  </div>
+))}
 
-        <div>
-          <span style={{ fontWeight: 500, marginRight: 6 }}>500 gm:</span>
-          <InputNumber
-            min={0}
-            placeholder="Qty"
-            value={quantities[item._id]?.gm500 || ''}
-            onChange={(value) =>
-              setQuantities((prev) => ({
-                ...prev,
-                [item._id]: { ...prev[item._id], gm500: value },
-              }))
-            }
-            style={{ width: 100 }}
-          />
-        </div>
-      </div>
     </List.Item>
   )}
 />

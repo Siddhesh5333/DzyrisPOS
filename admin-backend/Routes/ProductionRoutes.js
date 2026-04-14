@@ -12,11 +12,14 @@ router.post("/addproduction", async (req, res) => {
   const { date, productionid, batch, restaurantId, vendorId, quantities } = req.body;
 
   if (!date || !productionid || !batch || !restaurantId || !vendorId || !quantities) {
-    return res.status(400).json({ message: "Missing required fields", received: req.body });
+    return res.status(400).json({ message: "Missing required fields" });
   }
 
   try {
-    const parsedDate = parseDateString(date);
+    const [day, month, year] = date.split("/");
+const fullYear = year.length === 2 ? "20" + year : year;
+const parsedDate = new Date(`${fullYear}-${month}-${day}`);
+
 
     if (await Production.findOne({ productionid })) {
       return res.status(400).json({ message: "Production ID already exists." });
@@ -26,48 +29,54 @@ router.post("/addproduction", async (req, res) => {
       return res.status(400).json({ message: "Batch code already exists." });
     }
 
-    const newProduction = new Production({
-      date: parsedDate,
-      productionid,
-      batch,
-      restaurantId,
-      vendorId,
-      quantities,
-    });
-    await newProduction.save();
+   // Convert plain object → Map of Map
+// Convert plain object → Map of Map
+const quantitiesMap = new Map();
 
-    // find existing doc for this vendor + restaurant + batch
-    let inventory = await Inventory.findOne({ vendorId, restaurantId, batch });
+Object.entries(quantities).forEach(([itemId, unitObj]) => {
+  quantitiesMap.set(itemId, new Map(Object.entries(unitObj)));
+});
 
-    if (!inventory) {
-      inventory = new Inventory({
-        vendorId,
-        restaurantId,
-        batch,
-        stock: [],
-      });
-    }
+// Save inventory using SAME structure
+let inventory = await Inventory.findOne({ vendorId, restaurantId, batch });
 
-    Object.keys(quantities).forEach((itemId) => {
-      const { kg = 0, gm500 = 0 } = quantities[itemId];
-      const menuItemId = new mongoose.Types.ObjectId(itemId);
-      const producedGrams = kg * 1000 + gm500 * 500;
+const production = new Production({
+  date: parsedDate,
+  productionid,
+  batch,
+  restaurantId,
+  vendorId,
+  quantities: quantitiesMap,
+});
 
-      inventory.stock.push({
-        menuItemId,
-        stock1kg: kg,
-        stock500gm: gm500,
-        inStockGrams: producedGrams,
-        batch,
-        productionDate: parsedDate,
-      });
-    });
+await production.save();
 
-    inventory.lastUpdated = new Date();
-    await inventory.save();
+if (!inventory) {
+  inventory = new Inventory({
+    vendorId,
+    restaurantId,
+    batch,
+    quantities: new Map(),
+  });
+}
 
+Object.entries(quantities).forEach(([itemId, unitObj]) => {
+  if (!inventory.quantities.has(itemId)) {
+    inventory.quantities.set(itemId, new Map());
+  }
+
+  const existingUnits = inventory.quantities.get(itemId);
+
+  Object.entries(unitObj).forEach(([unitLabel, qty]) => {
+    const currentQty = existingUnits.get(unitLabel) || 0;
+    existingUnits.set(unitLabel, currentQty + qty);
+  });
+});
+
+inventory.lastUpdated = new Date();
+await inventory.save();
     res.status(201).json({
-      message: "✅ Production entry created and batch-wise inventory updated successfully.",
+      message: "✅ Production entry created and inventory updated successfully.",
     });
   } catch (error) {
     console.error("Error saving production:", error);
@@ -75,11 +84,6 @@ router.post("/addproduction", async (req, res) => {
   }
 });
 
-function parseDateString(dateStr) {
-  const [day, month, year] = dateStr.split("/");
-  const fullYear = year.length === 2 ? "20" + year : year;
-  return new Date(`${fullYear}-${month}-${day}`);
-}
 
 
 
@@ -91,98 +95,57 @@ router.get("/getProductions", async (req, res) => {
       return res.status(400).json({ message: "Vendor ID is required." });
     }
 
-    // Fetch productions only for the vendor
-    const productions = await Production.find({ vendorId }).populate("restaurantId", "name");
-
-    if (!productions || productions.length === 0) {
-      return res.json([]); // Return empty array safely
-    }
-
-    // ✅ Gather all unique item IDs safely
-    const allItemIds = [
-      ...new Set(
-        productions.flatMap((p) =>
-          p.quantities ? Array.from(p.quantities.keys()) : []
-        )
-      ),
-    ];
-
-    // ✅ Fetch menu item names
-    const menuItems = await MenuItem.find({ _id: { $in: allItemIds } });
-    const itemMap = Object.fromEntries(menuItems.map((m) => [m._id.toString(), m.name]));
-
-    // ✅ Build formatted result
-    const updatedProductions = productions.map((production) => {
-      const formattedQuantities = {};
-
-      if (production.quantities) {
-        production.quantities.forEach((value, key) => {
-          formattedQuantities[itemMap[key] || key] = {
-            "1 kg": value.kg || 0,
-            "500 gm": value.gm500 || 0,
-          };
-        });
-      }
-
-      return {
-        _id: production._id,
-        date: production.date,
-        productionid: production.productionid,
-        batch: production.batch,
-        restaurant: production.restaurantId?.name || "Unknown",
-        quantities: formattedQuantities,
-      };
-    });
-
-    res.json(updatedProductions);
-  } catch (error) {
-    console.error("Error fetching productions:", error.message);
-    res.status(500).json({ message: error.message });
-  }
-});
-
-
-// ✅ Get all productions (for super admin)
-router.get("/getProduction", async (req, res) => {
-  try {
-    const productions = await Production.find().populate("restaurantId", "name");
+    const productions = await Production.find({ vendorId })
+      .populate("restaurantId", "name");
 
     if (!productions || productions.length === 0) {
       return res.json([]);
     }
 
-    const allItemIds = [
-      ...new Set(
-        productions.flatMap((p) =>
-          p.quantities ? Array.from(p.quantities.keys()) : []
-        )
-      ),
-    ];
+   const formattedProductions = productions.map((production) => ({
+  _id: production._id,
+  date: production.date,
+  productionid: production.productionid,
+  batch: production.batch,
+  restaurant: production.restaurantId?.name || "Unknown",
+  quantities: production.quantities
+    ? Object.fromEntries(
+        Array.from(production.quantities.entries()).map(([itemId, unitMap]) => [
+          itemId,
+          Object.fromEntries(unitMap),
+        ])
+      )
+    : {},
+}));
 
-    const menuItems = await MenuItem.find({ _id: { $in: allItemIds } });
-    const itemMap = Object.fromEntries(menuItems.map((m) => [m._id.toString(), m.name]));
 
-    const updatedProductions = productions.map((production) => {
-      const formattedQuantities = {};
+    res.json(formattedProductions);
+  } catch (error) {
+    console.error("Error fetching productions:", error.message);
+    res.status(500).json({ message: error.message });
+  }
+});
 
-      if (production.quantities) {
-        production.quantities.forEach((value, key) => {
-          formattedQuantities[itemMap[key] || key] = {
-            "1 kg": value.kg || 0,
-            "500 gm": value.gm500 || 0,
-          };
-        });
-      }
 
-      return {
-        _id: production._id,
-        date: production.date,
-        productionid: production.productionid,
-        batch: production.batch,
-        restaurant: production.restaurantId?.name || "Unknown",
-        quantities: formattedQuantities,
-      };
-    });
+
+// ✅ Get all productions (for super admin)
+router.get("/getProduction", async (req, res) => {
+  try {
+    const productions = await Production.find()
+      .populate("restaurantId", "name");
+
+    if (!productions || productions.length === 0) {
+      return res.json([]);
+    }
+
+    const updatedProductions = productions.map((production) => ({
+      _id: production._id,
+      date: production.date,
+      productionid: production.productionid,
+      batch: production.batch,
+      restaurant: production.restaurantId?.name || "Unknown",
+      quantities: production.quantities || {}, // ✅ RETURN AS-IS
+    }));
 
     res.json(updatedProductions);
   } catch (error) {
@@ -190,4 +153,5 @@ router.get("/getProduction", async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
+
 module.exports = router;
